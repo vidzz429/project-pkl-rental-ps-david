@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <x-slot name="header">
         <div>
@@ -78,6 +77,22 @@
                         </span>
                     </a>
 
+                    <!-- Pengaturan Harga Sewa -->
+                    <a href="{{ route('admin.harga-sewa.index') }}"
+                        class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-blue-400 hover:shadow-md">
+
+                        <h4 class="font-semibold text-gray-800">
+                            Pengaturan Harga Sewa
+                        </h4>
+
+                        <p class="mt-2 text-sm text-gray-500">
+                            Melihat, menambah, dan mengubah harga penyewaan PS.
+                        </p>
+
+                        <span class="mt-4 inline-block text-sm font-medium text-blue-600">
+                            Buka Halaman →
+                        </span>
+                    </a>
                 </div>
             </div>
 

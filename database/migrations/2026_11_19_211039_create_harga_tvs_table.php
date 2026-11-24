@@ -8,15 +8,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('jenis_ps', function (Blueprint $table) {
+        Schema::create('harga_tvs', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_jenis_ps')->unique();
+
+            // Ukuran TV dalam inci
+            $table->unsignedSmallInteger('ukuran_inci')->unique();
+
+            // Harga tambahan TV per hari
+            $table->decimal('harga', 10, 2);
+
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('jenis_ps');
+        Schema::dropIfExists('harga_tvs');
     }
 };

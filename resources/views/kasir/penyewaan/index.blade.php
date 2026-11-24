@@ -150,6 +150,11 @@
                                         @if ($penyewaan->unitTv)
                                             <p>
                                                 TV: {{ $penyewaan->unitTv->kode_tv }}
+                                            <div class="mt-1 text-xs text-gray-600">
+                                                {{ $penyewaan->unitTv->merek_tv }}
+                                                <span class="text-gray-400">·</span>
+                                                {{ $penyewaan->unitTv->ukuran_inci }} inci
+                                            </div>
                                             </p>
                                             @if ($penyewaan->tempat)
                                                 <p class="text-xs text-gray-500">

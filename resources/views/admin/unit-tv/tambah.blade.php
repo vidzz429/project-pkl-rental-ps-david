@@ -1,62 +1,125 @@
+
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <p class="text-sm font-medium text-blue-600">
-                RENTAL PLAYSTATION
-            </p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-500">
-                Tambah TV
-            </h2>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Tambah Unit TV
+        </h2>
     </x-slot>
-    <div class="min-h-screen bg-gray-100 py-10">
-        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
 
-            <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+    <div class="py-8">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
 
-                {{-- judulnya --}}
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h3 class="text-lg font-semibold text-gray-800">
-                        Formulir Tambah TV
-                    </h3>
-
-                    <p class="mt-1 text-sm text-gray-500">
-                        Tambahkan unit TV baru ke dalam rental.
-                    </p>
-                </div>
-
-                {{-- form tambah tv --}}
-                <form action="{{ route('admin.unit-tv.simpan') }}" method="post" class="p-6">
+                {{-- Formulir tambah unit TV --}}
+                <form action="{{ route('admin.unit-tv.simpan') }}" method="POST">
                     @csrf
 
-                    <div>
-                        <label for="" class="mb-2 block text-sm font-medium text-gray-700">
-                            Informasi Unit
+                    {{-- Input merek TV --}}
+                    <div class="mb-4">
+                        <label for="merek_tv" class="mb-2 block font-medium">
+                            Merek TV
                         </label>
 
-                        <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                            <p class="text-sm text-gray-700">
-                                Kode TV akan dibuat otomatis
-                            </p>
+                        <input
+                            type="text"
+                            name="merek_tv"
+                            id="merek_tv"
+                            value="{{ old('merek_tv') }}"
+                            placeholder="Contoh: Samsung, Sony, LG"
+                            maxlength="50"
+                            required
+                            class="w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                        >
 
-                            <p class="mt-2 text-sm text-gray-500">
-                                Contoh Kode: TV 001
+                        @error('merek_tv')
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ $message }}
                             </p>
-                        </div>
+                        @enderror
                     </div>
 
-                    {{-- tombol --}}
-                    <div class="mt-6 flex justify-end gap-3 border-t border-gray-200 pt-5">
-                        <a href="{{ route('admin.unit-tv.index') }}"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
-                            Batal
+                    {{-- Input ukuran TV --}}
+                    <div class="mb-4">
+                        <label for="ukuran_inci" class="mb-2 block font-medium">
+                            Ukuran TV (inci)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="ukuran_inci"
+                            id="ukuran_inci"
+                            value="{{ old('ukuran_inci') }}"
+                            placeholder="Contoh: 32"
+                            min="1"
+                            max="200"
+                            step="1"
+                            required
+                            class="w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                        >
+
+                        @error('ukuran_inci')
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
+                        @enderror
+                    </div>
+
+                    {{-- Memilih penempatan TV --}}
+                    <div class="mb-4">
+                        <label for="penempatan" class="mb-2 block font-medium">
+                            Penempatan TV
+                        </label>
+
+                        <select
+                            name="penempatan"
+                            id="penempatan"
+                            required
+                            class="w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                        >
+                            <option value="">Pilih penempatan TV</option>
+
+                            <option value="di_tempat"
+                                @selected(old('penempatan') === 'di_tempat')>
+                                Di Tempat
+                            </option>
+
+                            <option value="dibawa_pulang"
+                                @selected(old('penempatan') === 'dibawa_pulang')>
+                                Dibawa Pulang
+                            </option>
+                        </select>
+
+                        @error('penempatan')
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
+                        @enderror
+                    </div>
+
+                    {{-- Kode TV dibuat otomatis --}}
+                    <p class="mb-6 text-sm text-gray-500">
+                        Kode TV akan dibuat otomatis berdasarkan merek setelah data disimpan.
+                    </p>
+
+                    {{-- Tombol aksi --}}
+                    <div class="flex gap-3">
+                        <a
+                            href="{{ route('admin.unit-tv.index') }}"
+                            class="rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600"
+                        >
+                            Kembali
                         </a>
-                        <button type="submit"
-                            class="rounded-lg bg-blue-600 px-5 py-2 5 text-sm font-medium text-white transition hover:bg-blue-700">
-                            Tambah TV
+
+                        <button
+                            type="submit"
+                            class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                        >
+                            Simpan TV
                         </button>
                     </div>
+
                 </form>
+
             </div>
         </div>
     </div>

@@ -6,28 +6,30 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('harga_sewas', function (Blueprint $table) {
             $table->id();
+
+            // Jenis penyewaan
             $table->enum('jenis_sewa', [
                 'di_tempat',
                 'dibawa_pulang'
             ]);
+
+            // Jenis PS, misalnya PS3, PS4, PS5
             $table->string('jenis_ps');
-            $table->unsignedTinyInteger('paket_jam')->nullable();
-            $table->boolean('dengan_tv')->default(false);
-            $table->decimal('harga',10,2);
+
+            // Harga sewa PS
+            $table->decimal('harga', 10, 2);
+
+            // Mencegah harga ganda untuk jenis sewa dan PS yang sama
+            $table->unique(['jenis_sewa', 'jenis_ps']);
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('harga_sewas');

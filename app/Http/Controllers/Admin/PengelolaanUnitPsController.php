@@ -3,94 +3,192 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tempat;
 use App\Models\UnitPs;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class PengelolaanUnitPsController extends Controller
 {
-    // Menampilkan daftar unit PS
+    // Route Unit PS di proyek ini menggunakan grup admin.
+    private function prefix(): string
+    {
+        return 'admin';
+    }
+
+    // Membuat kode PS unik berdasarkan jenis PS.
+    private function buatKodePs(
+        string $jenisPs,
+        ?int $abaikanId = null
+    ): string {
+        $prefixKode = preg_replace(
+            '/[^A-Z0-9]/',
+            '',
+            strtoupper($jenisPs)
+        );
+
+        $nomor = 1;
+
+        do {
+            $kodePs = $prefixKode . '-' . str_pad(
+                $nomor,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            $query = UnitPs::where('kode_ps', $kodePs);
+
+            if ($abaikanId !== null) {
+                $query->where('id', '!=', $abaikanId);
+            }
+
+            $sudahAda = $query->exists();
+            $nomor++;
+        } while ($sudahAda);
+
+        return $kodePs;
+    }
+
+    // Menampilkan daftar unit PS.
     public function daftar(): View
     {
         $daftar_ps = UnitPs::orderBy('jenis_ps')
             ->orderBy('kode_ps')
             ->get();
 
-        return view('admin.unit-ps.index', compact('daftar_ps'));
+        $prefix = $this->prefix();
+
+        return view('admin.unit-ps.index', compact(
+            'daftar_ps',
+            'prefix'
+        ));
     }
 
-    // Menampilkan formulir tambah PS
+    // Menampilkan formulir tambah PS.
     public function formulirTambah(): View
     {
-        return view('admin.unit-ps.tambah');
+        $prefix = $this->prefix();
+
+        return view('admin.unit-ps.tambah', compact('prefix'));
     }
 
-    // Menyimpan unit PS baru
-
+    // Menyimpan unit PS baru.
     public function simpan(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'jenis_ps' => [
                 'required',
-                Rule::in(['PS3', 'PS4']),
+                'string',
+                'max:30',
+                'regex:/^[A-Za-z0-9 ]+$/',
+            ],
+            'penempatan' => [
+                'required',
+                'in:di_tempat,dibawa_pulang',
             ],
         ]);
 
-        // Membuat kode PS secara otomatis
-        $prefix = $data['jenis_ps'];
+        $jenisPs = strtoupper(
+            preg_replace('/\s+/', ' ', trim($data['jenis_ps']))
+        );
 
-        $kodeTerakhir = UnitPs::where('jenis_ps', $prefix)
-            ->orderByDesc('id')
-            ->value('kode_ps');
+        UnitPs::create([
+            'kode_ps' => $this->buatKodePs($jenisPs),
+            'jenis_ps' => $jenisPs,
+            'penempatan' => $data['penempatan'],
+            'status' => 'tersedia',
+        ]);
 
-        $nomor = $kodeTerakhir
-            ? ((int) substr($kodeTerakhir, strlen($prefix) + 1)) + 1
-            : 1;
-
-        do {
-            $kodePs = $prefix . '-' . str_pad($nomor, 3, '0', STR_PAD_LEFT);
-            $nomor++;
-        } while (UnitPs::where('kode_ps', $kodePs)->exists());
-
-        $data['kode_ps'] = $kodePs;
-        $data['status'] = 'tersedia';
-
-        UnitPs::create($data);
-
-        return redirect()->route('admin.unit-ps.index')
-            ->with('success', "Unit PS berhasil ditambahkan dengan kode {$kodePs}.");
+        return redirect()
+            ->route($this->prefix() . '.unit-ps.index')
+            ->with('success', 'Unit PS berhasil ditambahkan.');
     }
 
-
-    // Memperbarui data PS
-    public function formulirUbah(UnitPs $unitPs): View
+    // Menampilkan formulir ubah unit PS.
+    public function formulirUbah(UnitPs $unitPs): View|RedirectResponse
     {
         if ($unitPs->status === 'disewa') {
-            abort(403, 'Unit PS sedang disewa dan tidak dapat diubah.');
+            return redirect()
+                ->route($this->prefix() . '.unit-ps.index')
+                ->with('error', 'PS yang sedang disewa tidak dapat diubah.');
         }
 
-        return view('admin.unit-ps.ubah', compact('unitPs'));
+        $prefix = $this->prefix();
+
+        $masihTerpasang = Tempat::where('unit_ps_id', $unitPs->id)
+            ->exists();
+
+        return view('admin.unit-ps.ubah', compact(
+            'unitPs',
+            'prefix',
+            'masihTerpasang'
+        ));
     }
 
-    // Memperbarui status unit PS
-    public function perbarui(Request $request, UnitPs $unitPs): RedirectResponse
-    {
+    // Memperbarui jenis, penempatan, dan status PS.
+    public function perbarui(
+        Request $request,
+        UnitPs $unitPs
+    ): RedirectResponse {
         if ($unitPs->status === 'disewa') {
-            abort(403, 'Unit PS sedang disewa dan tidak dapat diubah.');
+            return redirect()
+                ->route($this->prefix() . '.unit-ps.index')
+                ->with('error', 'PS yang sedang disewa tidak dapat diubah.');
         }
 
         $data = $request->validate([
+            'jenis_ps' => [
+                'required',
+                'string',
+                'max:30',
+                'regex:/^[A-Za-z0-9 ]+$/',
+            ],
+            'penempatan' => [
+                'required',
+                'in:di_tempat,dibawa_pulang',
+            ],
             'status' => [
                 'required',
-                Rule::in(['tersedia', 'perbaikan']),
+                'in:tersedia,perbaikan',
             ],
         ]);
 
-        $unitPs->update($data);
+        $masihTerpasang = Tempat::where('unit_ps_id', $unitPs->id)
+            ->exists();
 
-        return redirect()->route('admin.unit-ps.index')
-            ->with('success', 'Status PS berhasil diperbarui.');
+        // PS harus dilepaskan dari Tempat sebelum dipindahkan ke Dibawa Pulang.
+        if (
+            $masihTerpasang
+            && $data['penempatan'] === 'dibawa_pulang'
+        ) {
+            throw ValidationException::withMessages([
+                'penempatan' => 'PS masih terpasang pada Tempat. Lepaskan atau ganti PS melalui menu Tempat terlebih dahulu.',
+            ]);
+        }
+
+        $jenisPs = strtoupper(
+            preg_replace('/\s+/', ' ', trim($data['jenis_ps']))
+        );
+
+        $kodePs = $unitPs->kode_ps;
+
+        // Memperbarui kode jika jenis PS berubah.
+        if ($jenisPs !== $unitPs->jenis_ps) {
+            $kodePs = $this->buatKodePs($jenisPs, $unitPs->id);
+        }
+
+        $unitPs->update([
+            'kode_ps' => $kodePs,
+            'jenis_ps' => $jenisPs,
+            'penempatan' => $data['penempatan'],
+            'status' => $data['status'],
+        ]);
+
+        return redirect()
+            ->route($this->prefix() . '.unit-ps.index')
+            ->with('success', 'Data unit PS berhasil diperbarui.');
     }
 }

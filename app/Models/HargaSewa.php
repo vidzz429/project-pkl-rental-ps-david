@@ -4,22 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+
 #[Fillable([
     'jenis_sewa',
     'jenis_ps',
-    'paket_jam',
-    'dengan_tv',
     'harga'
 ])]
 class HargaSewa extends Model
 {
+    // Menggunakan tabel harga_sewas
     protected $table = 'harga_sewas';
 
-    protected function casts() : array
+    // Mengatur tipe data kolom
+    protected function casts(): array
     {
         return [
-            'paket_jam' => 'integer',
-            'dengan_tv' => 'boolean'
+            'harga' => 'decimal:2',
         ];
     }
 }

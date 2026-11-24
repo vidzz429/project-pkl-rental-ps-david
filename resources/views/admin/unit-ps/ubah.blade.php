@@ -1,106 +1,114 @@
-
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <p class="text-sm font-medium text-blue-600">RENTAL PLAYSTATION</p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">
-                Ubah Data PS
-            </h2>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Ubah Unit PS
+        </h2>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
-        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <div class="py-8">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white shadow-sm rounded-xl p-6">
 
-            <div class="overflow-hidden rounded-xl bg-white shadow-sm">
-
-                <!-- Judul Formulir -->
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h3 class="text-lg font-semibold text-gray-800">
-                        Formulir Ubah Unit PS
-                    </h3>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Ubah status unit PlayStation yang dipilih.
-                    </p>
-                </div>
-
-                <!-- Formulir -->
-                <form method="POST"
-                    action="{{ route('admin.unit-ps.perbarui', $unitPs->id) }}"
-                    class="space-y-6 p-6">
-
+                <form method="POST" action="{{ route($prefix . '.unit-ps.perbarui', $unitPs->id) }}">
                     @csrf
                     @method('PUT')
 
-                    <!-- Kode PS -->
-                    <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">
-                            Kode PS
-                        </label>
+                    <div class="space-y-5">
 
-                        <input type="text"
-                            value="{{ $unitPs->kode_ps }}"
-                            readonly
-                            class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600 shadow-sm">
-                    </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Kode PS
+                            </label>
 
-                    <!-- Jenis PS -->
-                    <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">
-                            Jenis PS
-                        </label>
+                            <input type="text" value="{{ $unitPs->kode_ps }}" readonly
+                                class="w-full rounded-lg border-gray-300 bg-gray-100">
 
-                        <input type="text"
-                            value="{{ $unitPs->jenis_ps }}"
-                            readonly
-                            class="w-full rounded-lg border-gray-300 bg-gray-100 text-gray-600 shadow-sm">
-                    </div>
-
-                    <!-- Status -->
-                    <div>
-                        <label for="status" class="mb-2 block text-sm font-medium text-gray-700">
-                            Status PS
-                        </label>
-
-                        <select name="status" id="status"
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-
-                            <option value="tersedia"
-                                {{ old('status', $unitPs->status) === 'tersedia' ? 'selected' : '' }}>
-                                Tersedia
-                            </option>
-
-                            <option value="perbaikan"
-                                {{ old('status', $unitPs->status) === 'perbaikan' ? 'selected' : '' }}>
-                                Perbaikan
-                            </option>
-                        </select>
-
-                        @error('status')
-                            <p class="mt-2 text-sm text-red-600">
-                                {{ $message }}
+                            <p class="text-xs text-gray-500 mt-1">
+                                Kode dibuat ulang otomatis jika jenis PS diganti.
                             </p>
-                        @enderror
+                        </div>
+
+                        <div>
+                            <label for="jenis_ps" class="block text-sm font-medium text-gray-700 mb-1">
+                                Jenis PS
+                            </label>
+
+                            <input type="text" name="jenis_ps" id="jenis_ps"
+                                value="{{ old('jenis_ps', $unitPs->jenis_ps) }}" maxlength="30" required
+                                oninput="this.value = this.value.toUpperCase()"
+                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+
+                            @error('jenis_ps')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="penempatan" class="block text-sm font-medium text-gray-700 mb-1">
+                                Penempatan PS
+                            </label>
+
+                            <select name="penempatan" id="penempatan" required
+                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="di_tempat" @selected(old('penempatan', $unitPs->penempatan) === 'di_tempat')>
+                                    Di Tempat
+                                </option>
+
+                                <option value="dibawa_pulang" @selected(old('penempatan', $unitPs->penempatan) === 'dibawa_pulang') @disabled($masihTerpasang)>
+                                    Dibawa Pulang{{ $masihTerpasang ? ' — lepaskan dari Tempat dahulu' : '' }}
+                                </option>
+                            </select>
+
+                            @error('penempatan')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+
+                            @if ($masihTerpasang)
+                                <p class="text-xs text-orange-600 mt-1">
+                                    PS ini masih terpasang pada Tempat. Ganti pasangan
+                                    unit di menu Tempat terlebih dahulu sebelum
+                                    memindahkannya ke Dibawa Pulang.
+                                </p>
+                            @endif
+                        </div>
+
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">
+                                Status PS
+                            </label>
+
+                            <select name="status" id="status" required
+                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="tersedia" @selected(old('status', $unitPs->status) === 'tersedia')>
+                                    Tersedia
+                                </option>
+
+                                <option value="perbaikan" @selected(old('status', $unitPs->status) === 'perbaikan')>
+                                    Perbaikan
+                                </option>
+                            </select>
+
+                            @error('status')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <a href="{{ route($prefix . '.unit-ps.index') }}"
+                                class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+                                Batal
+                            </a>
+
+                            <button type="submit"
+                                class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+
                     </div>
-
-                    <!-- Tombol -->
-                    <div class="flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
-
-                        <a href="{{ route('admin.unit-ps.index') }}"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
-                            Batal
-                        </a>
-
-                        <button type="submit"
-                            class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
-                            Simpan Perubahan
-                        </button>
-
-                    </div>
-
                 </form>
-            </div>
 
+            </div>
         </div>
     </div>
 </x-app-layout>

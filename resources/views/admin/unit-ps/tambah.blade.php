@@ -7,45 +7,79 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white shadow-sm rounded-xl p-6">
 
-                <form action="{{ route('admin.unit-ps.simpan') }}" method="POST">
+                <form method="POST" action="{{ route($prefix . '.unit-ps.simpan') }}">
                     @csrf
 
-                    <div class="mb-4">
-                        <label class="mb-2 block font-medium">
-                            Jenis PS
-                        </label>
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Jenis PS
+                            </label>
 
-                        <select name="jenis_ps"
-                            class="w-full rounded-md border-gray-300" required>
-                            <option value="">Pilih Jenis PS</option>
-                            <option value="PS3">PS3</option>
-                            <option value="PS4">PS4</option>
-                        </select>
+                            <input
+                                type="text"
+                                name="jenis_ps"
+                                value="{{ old('jenis_ps') }}"
+                                placeholder="Contoh: PS3, PS4, PS5"
+                                maxlength="30"
+                                required
+                                oninput="this.value = this.value.toUpperCase()"
+                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                            >
 
-                        @error('jenis_ps')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
+                            @error('jenis_ps')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Penempatan PS
+                            </label>
+
+                            <select
+                                name="penempatan"
+                                required
+                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                            >
+                                <option value="">Pilih Penempatan</option>
+                                <option value="di_tempat" @selected(old('penempatan') === 'di_tempat')>
+                                    Di Tempat
+                                </option>
+                                <option value="dibawa_pulang" @selected(old('penempatan') === 'dibawa_pulang')>
+                                    Dibawa Pulang
+                                </option>
+                            </select>
+
+                            @error('penempatan')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">
+                            Kode PS dibuat otomatis setelah unit disimpan.
+                            Contoh: PS5-001.
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <a
+                                href="{{ route($prefix . '.unit-ps.index') }}"
+                                class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+                            >
+                                Batal
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                            >
+                                Simpan Unit PS
+                            </button>
+                        </div>
                     </div>
-
-                    <p class="mb-4 text-sm text-gray-500">
-                        Kode PS akan dibuat otomatis setelah data disimpan.
-                    </p>
-
-                    <div class="flex gap-3">
-                        <a href="{{ route('admin.unit-ps.index') }}"
-                           class="rounded bg-gray-500 px-4 py-2 text-white">
-                            Kembali
-                        </a>
-
-                        <button type="submit"
-                            class="rounded bg-blue-600 px-4 py-2 text-white">
-                            Simpan PS
-                        </button>
-                    </div>
-
                 </form>
 
             </div>
