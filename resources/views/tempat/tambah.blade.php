@@ -1,29 +1,46 @@
+@php
+    $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+
+    $pilihanPs = $daftar_ps ?? ($daftarPs ?? ($daftar_unit_ps ?? ($daftarUnitPs ?? collect())));
+
+    $pilihanTv = $daftar_tv ?? ($daftarTv ?? ($daftar_unit_tv ?? ($daftarUnitTv ?? collect())));
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <p class="text-sm font-medium text-blue-600">RENTAL PLAYSTATION</p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">Tambah Tempat</h2>
+            <h2 class="text-xl font-semibold text-gray-800">
+                Tambah Tempat
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Tambahkan tempat baru beserta pasangan PS dan TV.
+            </p>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
-        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            @php
-                $awalanRoute = auth()->user()->peran === 'owner' ? 'owner' : 'admin';
-            @endphp
+    <div class="py-8">
+        <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <div class="overflow-hidden rounded-xl bg-white shadow-sm">
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h3 class="text-lg font-semibold text-gray-800">
-                        Formulir Tambah Tempat
+            <div class="rounded-xl border border-gray-200 bg-white p-6 sm:p-8">
+
+                <div class="mb-6 border-b border-gray-100 pb-5">
+                    <h3 class="text-base font-semibold text-gray-800">
+                        Informasi Tempat
                     </h3>
-
                     <p class="mt-1 text-sm text-gray-500">
-                        Pilih PS dan TV yang disiapkan untuk penggunaan di tempat.
+                        Lengkapi informasi di bawah ini.
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route($awalanRoute . '.tempat.simpan') }}" class="space-y-6 p-6">
+                @if ($errors->any())
+                    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+                        <p class="text-sm font-medium text-red-700">
+                            Periksa kembali data yang dimasukkan.
+                        </p>
+                    </div>
+                @endif
+
+                <form action="{{ route($prefix . '.tempat.simpan') }}" method="POST" class="space-y-6">
                     @csrf
 
                     {{-- Nama Tempat --}}
@@ -32,9 +49,9 @@
                             Nama Tempat
                         </label>
 
-                        <input type="text" name="nama_tempat" id="nama_tempat" value="{{ old('nama_tempat') }}"
-                            placeholder="Contoh: Tempat 1" maxlength="100" required
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="text" id="nama_tempat" name="nama_tempat" value="{{ old('nama_tempat') }}"
+                            placeholder="Contoh: Tempat 01" maxlength="100" required
+                            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
                         @error('nama_tempat')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -47,13 +64,13 @@
                             Pilih Unit PS
                         </label>
 
-                        <select name="unit_ps_id" id="unit_ps_id" required
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                            <option value="">-- Pilih Unit PS --</option>
+                        <select id="unit_ps_id" name="unit_ps_id" required
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">Pilih unit PS</option>
 
-                            @foreach ($daftar_ps as $unitPs)
+                            @foreach ($pilihanPs as $unitPs)
                                 <option value="{{ $unitPs->id }}" @selected(old('unit_ps_id') == $unitPs->id)>
-                                    {{ $unitPs->kode_ps }} — {{ $unitPs->jenis_ps }}
+                                    {{ $unitPs->kode_ps }} - {{ $unitPs->jenis_ps }}
                                 </option>
                             @endforeach
                         </select>
@@ -62,9 +79,13 @@
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
 
-                        @if ($daftar_ps->isEmpty())
-                            <p class="mt-2 text-sm text-orange-600">
-                                Belum ada PS Di Tempat yang tersedia dan belum dipasangkan.
+                        @if ($pilihanPs->isEmpty())
+                            <p class="mt-2 text-xs text-orange-600">
+                                Belum ada PS tersedia untuk ditempatkan.
+                            </p>
+                        @else
+                            <p class="mt-2 text-xs text-gray-500">
+                                Hanya PS yang tersedia dan memiliki penempatan Di Tempat yang dapat dipilih.
                             </p>
                         @endif
                     </div>
@@ -75,13 +96,13 @@
                             Pilih Unit TV
                         </label>
 
-                        <select name="unit_tv_id" id="unit_tv_id" required
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                            <option value="">-- Pilih Unit TV --</option>
+                        <select id="unit_tv_id" name="unit_tv_id" required
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                            <option value="">Pilih unit TV</option>
 
-                            @foreach ($daftar_tv as $unitTv)
+                            @foreach ($pilihanTv as $unitTv)
                                 <option value="{{ $unitTv->id }}" @selected(old('unit_tv_id') == $unitTv->id)>
-                                    {{ $unitTv->kode_tv }} — {{ $unitTv->merek_tv }} — {{ $unitTv->ukuran_inci }} inci
+                                    {{ $unitTv->kode_tv }} - {{ $unitTv->merek_tv }} - {{ $unitTv->ukuran_inci }} inci
                                 </option>
                             @endforeach
                         </select>
@@ -90,42 +111,44 @@
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
 
-                        @if ($daftar_tv->isEmpty())
-                            <p class="mt-2 text-sm text-orange-600">
-                                Belum ada TV Di Tempat yang tersedia dan belum dipasangkan.
+                        @if ($pilihanTv->isEmpty())
+                            <p class="mt-2 text-xs text-orange-600">
+                                Belum ada TV tersedia untuk ditempatkan.
+                            </p>
+                        @else
+                            <p class="mt-2 text-xs text-gray-500">
+                                Hanya TV yang tersedia dan memiliki penempatan Di Tempat yang dapat dipilih.
                             </p>
                         @endif
-
-                        <p class="mt-2 text-xs text-gray-500">
-                            Kode, merek, dan ukuran inci ditampilkan agar unit TV mudah dibedakan.
-                        </p>
                     </div>
 
                     {{-- Informasi --}}
-                    <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                        <p class="text-sm font-medium text-blue-800">Informasi</p>
-
+                    <div class="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3">
+                        <p class="text-sm font-medium text-blue-800">
+                            Informasi
+                        </p>
                         <p class="mt-1 text-sm text-blue-700">
-                            Hanya unit berpenempatan Di Tempat dan berstatus Tersedia
-                            yang dapat dipilih. Unit Dibawa Pulang tidak dapat dipasang
-                            ke tempat bermain. Kode tempat dibuat otomatis.
+                            Kode Tempat akan dibuat otomatis. Tempat baru akan langsung memiliki status Aktif.
                         </p>
                     </div>
 
                     {{-- Tombol --}}
-                    <div class="flex justify-end gap-3 border-t border-gray-200 pt-5">
-                        <a href="{{ route($awalanRoute . '.tempat.index') }}"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
-                            Batal
+                    <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:justify-end">
+
+                        <a href="{{ route($prefix . '.tempat.index') }}"
+                            class="inline-flex justify-center rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                            Kembali
                         </a>
 
-                        <button type="submit" @disabled($daftar_ps->isEmpty() || $daftar_tv->isEmpty())
-                            class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                        <button type="submit"
+                            class="inline-flex justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
                             Simpan Tempat
                         </button>
+
                     </div>
                 </form>
             </div>
+
         </div>
     </div>
 </x-app-layout>

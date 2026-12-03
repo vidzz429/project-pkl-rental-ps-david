@@ -1,65 +1,66 @@
-
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <p class="text-sm font-medium text-blue-600">
-                RENTAL PLAYSTATION
-            </p>
-
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">
+            <h2 class="text-xl font-semibold text-gray-800">
                 Ubah Harga TV
             </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Perbarui tarif tambahan penyewaan TV.
+            </p>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
+    <div class="py-8">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
 
-            <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
 
-                {{-- Judul formulir --}}
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h3 class="text-lg font-semibold text-gray-800">
-                        Formulir Ubah Harga TV
+                {{-- Judul Form --}}
+                <div class="border-b border-gray-200 p-5">
+                    <h3 class="text-base font-semibold text-gray-800">
+                        Form Ubah Harga TV
                     </h3>
-
                     <p class="mt-1 text-sm text-gray-500">
                         Perbarui tarif tambahan TV berdasarkan ukuran inci.
                     </p>
                 </div>
 
-                {{-- Formulir ubah harga TV --}}
-                <form
-                    method="POST"
-                    action="{{ route($prefix . '.harga-sewa.tv.perbarui', $hargaTv->id) }}"
-                    class="space-y-6 p-6"
-                >
+                {{-- Pesan Kesalahan --}}
+                @if ($errors->any())
+                    <div class="mx-5 mt-5 rounded-lg border border-red-200 bg-red-50 p-3 sm:mx-6">
+                        <ul class="list-disc space-y-1 pl-5 text-sm text-red-600">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route($prefix . '.harga-sewa.tv.perbarui', $hargaTv->id) }}"
+                    class="space-y-5 p-5 sm:p-6">
                     @csrf
                     @method('PUT')
 
                     {{-- Ukuran TV --}}
                     <div>
-                        <label
-                            for="ukuran_inci"
-                            class="mb-2 block text-sm font-medium text-gray-700"
-                        >
-                            Ukuran TV (inci)
+                        <label for="ukuran_inci" class="mb-2 block text-sm font-medium text-gray-700">
+                            Ukuran TV
                         </label>
 
-                        <input
-                            type="number"
-                            name="ukuran_inci"
-                            id="ukuran_inci"
-                            value="{{ old('ukuran_inci', $hargaTv->ukuran_inci) }}"
-                            min="1"
-                            max="200"
-                            step="1"
-                            required
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                        >
+                        <select name="ukuran_inci" id="ukuran_inci" required
+                            class="w-full rounded-lg border-gray-300 bg-white text-sm focus:border-blue-500 focus:ring-blue-500">
+                            @foreach ($daftar_ukuran_tv as $opsi)
+                                <option value="{{ $opsi['ukuran_inci'] }}" @selected((string) old('ukuran_inci', $hargaTv->ukuran_inci) === (string) $opsi['ukuran_inci'])>
+                                    {{ $opsi['ukuran_inci'] }} inci
+                                    @if (!empty($opsi['merek_tv']))
+                                        — {{ implode(', ', $opsi['merek_tv']) }}
+                                    @endif
+                                </option>
+                            @endforeach
+                        </select>
 
                         @error('ukuran_inci')
-                            <p class="mt-2 text-sm text-red-600">
+                            <p class="mt-1 text-sm text-red-600">
                                 {{ $message }}
                             </p>
                         @enderror
@@ -67,69 +68,51 @@
 
                     {{-- Harga TV --}}
                     <div>
-                        <label
-                            for="harga"
-                            class="mb-2 block text-sm font-medium text-gray-700"
-                        >
+                        <label for="harga" class="mb-2 block text-sm font-medium text-gray-700">
                             Harga Tambahan TV (Rp)
                         </label>
 
-                        <input
-                            type="number"
-                            name="harga"
-                            id="harga"
-                            value="{{ old('harga', $hargaTv->harga) }}"
-                            min="1"
-                            step="1"
-                            required
-                            class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                        >
+                        <input type="number" name="harga" id="harga" value="{{ old('harga', $hargaTv->harga) }}"
+                            min="1" step="1" placeholder="Masukkan harga tambahan" required
+                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
 
                         @error('harga')
-                            <p class="mt-2 text-sm text-red-600">
+                            <p class="mt-1 text-sm text-red-600">
                                 {{ $message }}
                             </p>
                         @enderror
 
-                        <p class="mt-1 text-sm text-gray-500">
-                            Tarif tambahan dihitung per hari.
+                        <p class="mt-2 text-xs text-gray-500">
+                            Harga tambahan TV dihitung per hari.
                         </p>
                     </div>
 
-                    {{-- Keterangan --}}
-                    <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                        <p class="text-sm font-medium text-blue-800">
-                            Ketentuan Tarif
-                        </p>
-
-                        <p class="mt-1 text-sm text-blue-700">
-                            Tarif TV berlaku berdasarkan ukuran inci.
-                            Merek TV tidak memengaruhi harga sewa.
+                    {{-- Informasi --}}
+                    <div class="border-t border-gray-200 pt-5">
+                        <p class="text-sm text-gray-600">
+                            Perubahan harga hanya berlaku untuk transaksi baru. Transaksi lama tetap menggunakan harga
+                            saat transaksi dibuat.
                         </p>
                     </div>
 
-                    {{-- Tombol aksi --}}
-                    <div class="flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
+                    {{-- Tombol --}}
+                    <div class="flex flex-col-reverse gap-2 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
 
-                        <a
-                            href="{{ route($prefix . '.harga-sewa.index') }}"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
-                        >
-                            Batal
+                        <a href="{{ route($prefix . '.harga-sewa.index') }}"
+                            class="inline-flex justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            Kembali
                         </a>
 
-                        <button
-                            type="submit"
-                            class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-                        >
+                        <button type="submit"
+                            class="inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
                             Simpan Perubahan
                         </button>
 
                     </div>
 
                 </form>
-
             </div>
+
         </div>
     </div>
 </x-app-layout>

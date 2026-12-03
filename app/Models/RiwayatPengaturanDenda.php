@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'tarif_per_jam',
     'toleransi_menit',
+    'denda_kerusakan_ringan',
+    'denda_kerusakan_sedang',
+    'denda_kerusakan_berat',
     'diubah_oleh',
 ])]
 class RiwayatPengaturanDenda extends Model
@@ -20,6 +23,9 @@ class RiwayatPengaturanDenda extends Model
         return [
             'tarif_per_jam' => 'integer',
             'toleransi_menit' => 'integer',
+            'denda_kerusakan_ringan' => 'integer',
+            'denda_kerusakan_sedang' => 'integer',
+            'denda_kerusakan_berat' => 'integer',
         ];
     }
 

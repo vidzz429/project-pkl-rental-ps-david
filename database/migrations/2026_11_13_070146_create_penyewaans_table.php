@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -28,7 +29,7 @@ return new class extends Migration
             'updated_at' => now(),
         ]);
 
-        // Mencatat setiap perubahan pengaturan denda.
+        // Riwayat perubahan pengaturan denda.
         Schema::create('riwayat_pengaturan_dendas', function (Blueprint $table) {
             $table->id();
 
@@ -118,7 +119,7 @@ return new class extends Migration
                 'dikembalikan',
             ])->default('tidak_diperlukan');
 
-            // Salinan pengaturan denda saat transaksi dibuat.
+            // Salinan pengaturan denda ketika transaksi dibuat.
             $table->unsignedBigInteger('tarif_denda_per_jam')->default(2000);
             $table->unsignedSmallInteger('toleransi_denda_menit')->default(20);
 
@@ -126,6 +127,11 @@ return new class extends Migration
             $table->unsignedBigInteger('denda')->default(0);
             $table->text('keterangan_denda')->nullable();
 
+            // Catatan barang yang rusak atau hilang.
+            $table->json('barang_bermasalah')->nullable();
+            $table->text('keterangan_kerusakan')->nullable();
+
+            // Status pembayaran denda.
             $table->enum('status_denda', [
                 'tidak_ada',
                 'belum_dibayar',

@@ -1,33 +1,34 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Pengaturan Harga Sewa
-        </h2>
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800">
+                Pengaturan Harga Sewa
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Kelola tarif penyewaan PS dan TV.
+            </p>
+        </div>
     </x-slot>
 
     <div class="py-8">
-        <div
-            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-            x-data="{
-                tab: 'ps',
-                pencarian: ''
-            }"
-        >
-            {{-- Pesan berhasil --}}
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8" x-data="{ tab: 'ps', pencarian: '' }">
+
+            {{-- Pesan --}}
             @if (session('success'))
-                <div class="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+                <div class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
                     {{ session('success') }}
                 </div>
             @endif
 
-            {{-- Pesan kesalahan --}}
-            @if ($errors->any())
-                <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4">
-                    <p class="font-semibold text-red-700 mb-2">
-                        Ada data yang perlu diperiksa.
-                    </p>
+            @if (session('error'))
+                <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-                    <ul class="list-disc pl-5 text-sm text-red-600 space-y-1">
+            @if ($errors->any())
+                <div class="rounded-lg border border-red-200 bg-red-50 p-3">
+                    <ul class="list-disc space-y-1 pl-5 text-sm text-red-600">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -35,335 +36,437 @@
                 </div>
             @endif
 
-            {{-- Judul halaman --}}
-            <div class="mb-6">
-                <h3 class="text-2xl font-bold text-gray-800">
-                    Pengaturan Harga Sewa
-                </h3>
+            {{-- Tab --}}
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
 
-                <p class="text-sm text-gray-500 mt-1">
-                    Atur harga penyewaan PS dan biaya tambahan TV.
-                </p>
-            </div>
+                <div class="border-b border-gray-200 px-5 pt-4">
+                    <div class="flex gap-6">
 
-            {{-- Tab Harga PS dan Harga TV --}}
-            <div class="bg-white rounded-xl shadow-sm p-2 mb-6">
-                <div class="grid grid-cols-2 gap-2">
+                        <button type="button" @click="tab = 'ps'; pencarian = ''"
+                            :class="tab === 'ps'
+                                ?
+                                'border-blue-600 text-blue-700' :
+                                'border-transparent text-gray-500 hover:text-gray-800'"
+                            class="border-b-2 px-1 pb-4 text-sm font-semibold">
+                            Harga PS
+                        </button>
 
-                    <button
-                        type="button"
-                        @click="tab = 'ps'; pencarian = ''"
-                        :class="tab === 'ps'
-                            ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'text-gray-600 hover:bg-gray-100'"
-                        class="rounded-lg px-4 py-3 text-sm font-semibold transition"
-                    >
-                        Harga PS
-                    </button>
+                        <button type="button" @click="tab = 'tv'; pencarian = ''"
+                            :class="tab === 'tv'
+                                ?
+                                'border-blue-600 text-blue-700' :
+                                'border-transparent text-gray-500 hover:text-gray-800'"
+                            class="border-b-2 px-1 pb-4 text-sm font-semibold">
+                            Harga TV
+                        </button>
 
-                    <button
-                        type="button"
-                        @click="tab = 'tv'; pencarian = ''"
-                        :class="tab === 'tv'
-                            ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'text-gray-600 hover:bg-gray-100'"
-                        class="rounded-lg px-4 py-3 text-sm font-semibold transition"
-                    >
-                        Harga TV
-                    </button>
-
+                    </div>
                 </div>
-            </div>
 
-            {{-- ========================================= --}}
-            {{-- TAB HARGA PS --}}
-            {{-- ========================================= --}}
+                {{-- ================================= --}}
+                {{-- HARGA PS --}}
+                {{-- ================================= --}}
 
-            <div x-show="tab === 'ps'" x-cloak>
-                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div x-show="tab === 'ps'" x-cloak>
 
-                    {{-- Header tabel PS --}}
-                    <div class="p-6 border-b border-gray-100">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-800">
-                                    Daftar Harga PS
-                                </h3>
-
-                                <p class="text-sm text-gray-500 mt-1">
-                                    Harga PS berdasarkan jenis penyewaan.
-                                </p>
-                            </div>
-
-                            <a
-                                href="{{ route($prefix . '.harga-sewa.tambah') }}"
-                                class="inline-flex justify-center items-center px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition"
-                            >
-                                + Tambah Harga PS
-                            </a>
-
+                    <div
+                        class="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-800">
+                                Daftar Harga PS
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Tarif penyewaan berdasarkan jenis PS.
+                            </p>
                         </div>
+
+                        <a href="{{ route($prefix . '.harga-sewa.tambah') }}"
+                            class="inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+                            + Tambah Harga PS
+                        </a>
                     </div>
 
                     {{-- Pencarian PS --}}
-                    <div class="p-5 border-b border-gray-100">
-                        <input
-                            type="text"
-                            x-model="pencarian"
-                            placeholder="Cari jenis PS atau jenis sewa..."
-                            class="w-full sm:max-w-sm rounded-lg border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
-                        >
+                    <div class="border-b border-gray-100 p-4">
+                        <input type="text" x-model="pencarian" placeholder="Cari jenis PS atau kode unit..."
+                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500 sm:max-w-sm">
                     </div>
 
                     {{-- Tabel PS --}}
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-100">
+                        <table class="min-w-full divide-y divide-gray-200">
 
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        No.
-                                    </th>
-
-                                    <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Jenis PS
-                                    </th>
-
-                                    <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Jenis Sewa
-                                    </th>
-
-                                    <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Harga
-                                    </th>
-
-                                    <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Aksi
-                                    </th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">No.</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Jenis PS</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Kode Unit</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Jenis Sewa</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Harga</th>
+                                    <th class="px-5 py-3 text-right text-xs font-semibold text-gray-600">Aksi</th>
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y divide-gray-100">
-
+                            <tbody class="divide-y divide-gray-100 bg-white">
                                 @forelse ($daftar_harga as $harga)
-                                    <tr
-                                        x-show="@js(strtolower($harga->jenis_ps . ' ' . $harga->jenis_sewa)).includes(pencarian.toLowerCase())"
-                                        class="hover:bg-gray-50"
-                                    >
-                                        <td class="px-6 py-4 text-sm text-gray-500">
+                                    <tr x-show="$el.innerText.toLowerCase().includes(pencarian.toLowerCase())"
+                                        class="hover:bg-gray-50">
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
                                             {{ $loop->iteration }}
                                         </td>
 
-                                        <td class="px-6 py-4">
-                                            <span class="font-semibold text-gray-800">
-                                                {{ $harga->jenis_ps }}
-                                            </span>
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-800">
+                                            {{ $harga->jenis_ps }}
                                         </td>
 
-                                        <td class="px-6 py-4">
-                                            @if ($harga->jenis_sewa === 'di_tempat')
-                                                <span class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-                                                    Di Tempat
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                            {{ $harga->kode_unit ?: '-' }}
+                                        </td>
+
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                                            {{ $harga->jenis_sewa === 'di_tempat' ? 'Di Tempat' : 'Dibawa Pulang' }}
+                                        </td>
+
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            @if ($harga->status_unit === 'aktif')
+                                                <span
+                                                    class="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                                                    Aktif
                                                 </span>
                                             @else
-                                                <span class="inline-flex rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700">
-                                                    Dibawa Pulang
+                                                <span
+                                                    class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                                    Nonaktif
                                                 </span>
                                             @endif
                                         </td>
 
-                                        <td class="px-6 py-4">
-                                            <div class="font-bold text-gray-800">
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            <p class="text-sm font-semibold text-gray-800">
                                                 Rp{{ number_format((float) $harga->harga, 0, ',', '.') }}
-                                            </div>
-
-                                            <div class="text-xs text-gray-500 mt-1">
+                                            </p>
+                                            <p class="mt-1 text-xs text-gray-500">
                                                 {{ $harga->jenis_sewa === 'di_tempat' ? 'Per jam' : 'Per hari' }}
-                                            </div>
+                                            </p>
                                         </td>
 
-                                        <td class="px-6 py-4">
-                                            <a
-                                                href="{{ route($prefix . '.harga-sewa.ubah', $harga->id) }}"
-                                                class="text-sm font-semibold text-indigo-600 hover:text-indigo-800"
-                                            >
-                                                Ubah Harga
-                                            </a>
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            <div class="flex flex-wrap items-center justify-end gap-2">
+
+                                                @if ($harga->sedang_dipakai)
+                                                    <span
+                                                        class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                                                        Sedang dipakai
+                                                    </span>
+                                                @else
+                                                    <a href="{{ route($prefix . '.harga-sewa.ubah', $harga->id) }}"
+                                                        class="rounded-lg border border-blue-300 px-3 py-2 text-xs font-medium text-blue-600 hover:bg-blue-600 hover:text-white">
+                                                        Ubah Harga
+                                                    </a>
+
+                                                    @if (!$harga->pernah_dipakai)
+                                                        <form method="POST"
+                                                            action="{{ route($prefix . '.harga-sewa.hapus', $harga->id) }}"
+                                                            onsubmit="return confirm('Yakin ingin menghapus harga PS ini?')">
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit"
+                                                                class="rounded-lg border border-red-300 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white">
+                                                                Hapus
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-xs text-gray-400">
+                                                            Pernah dipakai
+                                                        </span>
+                                                    @endif
+                                                @endif
+
+                                            </div>
                                         </td>
                                     </tr>
-
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-10 text-center">
-                                            <p class="font-medium text-gray-600">
-                                                Belum ada harga PS.
-                                            </p>
-
-                                            <p class="text-sm text-gray-400 mt-1">
-                                                Tambahkan harga PS terlebih dahulu.
-                                            </p>
+                                        <td colspan="7" class="px-5 py-10 text-center text-sm text-gray-500">
+                                            Belum ada harga PS.
                                         </td>
                                     </tr>
                                 @endforelse
-
                             </tbody>
+
                         </table>
                     </div>
 
-                    {{-- Total harga PS --}}
-                    <div class="border-t border-gray-100 px-6 py-4">
+                    <div class="border-t border-gray-200 px-5 py-3">
                         <p class="text-sm text-gray-500">
                             Total pengaturan harga PS:
-
                             <span class="font-semibold text-gray-800">
                                 {{ $daftar_harga->count() }} harga
                             </span>
                         </p>
                     </div>
-
                 </div>
-            </div>
 
-            {{-- ========================================= --}}
-            {{-- TAB HARGA TV --}}
-            {{-- ========================================= --}}
+                {{-- ================================= --}}
+                {{-- HARGA TV --}}
+                {{-- ================================= --}}
 
-            <div x-show="tab === 'tv'" x-cloak>
-                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div x-show="tab === 'tv'" x-cloak>
 
-                    {{-- Header tabel TV --}}
-                    <div class="p-6 border-b border-gray-100">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-800">
-                                    Harga Tambahan TV
-                                </h3>
-
-                                <p class="text-sm text-gray-500 mt-1">
-                                    Tarif tambahan berdasarkan ukuran TV yang boleh dibawa pulang.
-                                </p>
-                            </div>
-
-                            {{-- Tombol tambah harga TV --}}
-                            <a
-                                href="{{ route($prefix . '.harga-sewa.tv.tambah') }}"
-                                class="inline-flex justify-center items-center px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition"
-                            >
-                                + Tambah Harga TV
-                            </a>
-
+                    <div
+                        class="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-800">
+                                Daftar Harga TV
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Tarif tambahan berdasarkan ukuran TV.
+                            </p>
                         </div>
+
+                        <a href="{{ route($prefix . '.harga-sewa.tv.tambah') }}"
+                            class="inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+                            + Tambah Harga TV
+                        </a>
                     </div>
 
-                    {{-- Daftar tarif TV --}}
-                    <div class="p-6">
+                    {{-- Pencarian TV --}}
+                    <div class="border-b border-gray-100 p-4">
+                        <input type="text" x-model="pencarian" placeholder="Cari ukuran atau merek TV..."
+                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500 sm:max-w-sm">
+                    </div>
 
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                    {{-- Tabel TV --}}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
 
-                            <div>
-                                <h4 class="font-semibold text-gray-800">
-                                    Daftar Tarif TV
-                                </h4>
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">No.</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Ukuran TV</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Merek</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
+                                    <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Harga Tambahan
+                                    </th>
+                                    <th class="px-5 py-3 text-right text-xs font-semibold text-gray-600">Aksi</th>
+                                </tr>
+                            </thead>
 
-                                <p class="text-sm text-gray-500 mt-1">
-                                    Tarif tambahan yang sudah ditetapkan.
-                                </p>
-                            </div>
+                            <tbody class="divide-y divide-gray-100 bg-white">
+                                @forelse ($daftar_harga_tv as $hargaTv)
+                                    <tr x-show="$el.innerText.toLowerCase().includes(pencarian.toLowerCase())"
+                                        class="hover:bg-gray-50">
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                            {{ $loop->iteration }}
+                                        </td>
 
-                            <span class="text-sm text-gray-500">
-                                {{ $daftar_harga_tv->count() }} ukuran terdaftar
-                            </span>
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-800">
+                                            {{ $hargaTv->ukuran_inci }} inci
+                                        </td>
 
-                        </div>
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                            {{ $daftar_merek_tv->get((int) $hargaTv->ukuran_inci, '-') }}
+                                        </td>
 
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-100">
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            @if ($hargaTv->status_unit === 'aktif')
+                                                <span
+                                                    class="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                                                    Aktif
+                                                </span>
+                                            @else
+                                                <span
+                                                    class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                                    Nonaktif
+                                                </span>
+                                            @endif
+                                        </td>
 
-                                <thead class="bg-gray-50">
-                                    <tr>
-                                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                            No.
-                                        </th>
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            <p class="text-sm font-semibold text-gray-800">
+                                                Rp{{ number_format((float) $hargaTv->harga, 0, ',', '.') }}
+                                            </p>
+                                            <p class="mt-1 text-xs text-gray-500">
+                                                Per hari
+                                            </p>
+                                        </td>
 
-                                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                            Ukuran dan Merek TV
-                                        </th>
-
-                                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                            Harga Tambahan
-                                        </th>
-
-                                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                            Aksi
-                                        </th>
-                                    </tr>
-                                </thead>
-
-                                <tbody class="divide-y divide-gray-100">
-
-                                    @forelse ($daftar_harga_tv as $hargaTv)
-                                        <tr class="hover:bg-gray-50">
-
-                                            <td class="px-6 py-4 text-sm text-gray-500">
-                                                {{ $loop->iteration }}
-                                            </td>
-
-                                            <td class="px-6 py-4">
-                                                <div class="font-semibold text-gray-800">
-                                                    {{ $hargaTv->ukuran_inci }} inci
-                                                </div>
-
-                                                <div class="text-xs text-gray-500 mt-1">
-                                                    {{ $daftar_merek_tv->get((int) $hargaTv->ukuran_inci, 'Tidak ada unit TV Dibawa Pulang') }}
-                                                </div>
-                                            </td>
-
-                                            <td class="px-6 py-4">
-                                                <div class="font-bold text-gray-800">
-                                                    Rp{{ number_format((float) $hargaTv->harga, 0, ',', '.') }}
-                                                </div>
-
-                                                <p class="text-xs text-gray-500 mt-1">
-                                                    Per hari
-                                                </p>
-                                            </td>
-
-                                            <td class="px-6 py-4">
-                                                <a
-                                                    href="{{ route($prefix . '.harga-sewa.tv.ubah', $hargaTv->id) }}"
-                                                    class="text-sm font-semibold text-indigo-600 hover:text-indigo-800"
-                                                >
+                                        <td class="whitespace-nowrap px-5 py-4 text-right">
+                                            @if ($hargaTv->sedang_dipakai)
+                                                <span
+                                                    class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                                                    Sedang dipakai
+                                                </span>
+                                            @else
+                                                <a href="{{ route($prefix . '.harga-sewa.tv.ubah', $hargaTv->id) }}"
+                                                    class="inline-flex rounded-lg border border-blue-300 px-3 py-2 text-xs font-medium text-blue-600 hover:bg-blue-600 hover:text-white">
                                                     Ubah Harga
                                                 </a>
-                                            </td>
 
-                                        </tr>
+                                                @if ($hargaTv->pernah_dipakai)
+                                                    <p class="mt-1 text-xs text-gray-400">
+                                                        Pernah dipakai
+                                                    </p>
+                                                @endif
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-5 py-10 text-center text-sm text-gray-500">
+                                            Belum ada harga TV.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
 
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="px-6 py-10 text-center">
-
-                                                <p class="font-medium text-gray-600">
-                                                    Belum ada harga tambahan TV.
-                                                </p>
-
-                                                <p class="text-sm text-gray-400 mt-1">
-                                                    Tekan tombol Tambah Harga TV untuk menambahkan tarif.
-                                                </p>
-
-                                            </td>
-                                        </tr>
-                                    @endforelse
-
-                                </tbody>
-                            </table>
-                        </div>
-
+                        </table>
                     </div>
 
+                    <div class="border-t border-gray-200 px-5 py-3">
+                        <p class="text-sm text-gray-500">
+                            Total pengaturan harga TV:
+                            <span class="font-semibold text-gray-800">
+                                {{ $daftar_harga_tv->count() }} harga
+                            </span>
+                        </p>
+                    </div>
                 </div>
+
+            </div>
+
+            {{-- ================================= --}}
+            {{-- RIWAYAT PERUBAHAN HARGA --}}
+            {{-- ================================= --}}
+
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+
+                <div class="border-b border-gray-200 p-5">
+                    <h3 class="text-base font-semibold text-gray-800">
+                        Riwayat Perubahan Harga
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Catatan perubahan harga PS dan TV.
+                    </p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">No.</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Tanggal</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Pengubah</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Barang</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Jenis Sewa</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Aktivitas</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Harga Lama</th>
+                                <th class="px-5 py-3 text-left text-xs font-semibold text-gray-600">Harga Baru</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="divide-y divide-gray-100 bg-white">
+                            @forelse ($daftar_riwayat_harga as $riwayat)
+                                <tr class="hover:bg-gray-50">
+
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                        {{ $loop->iteration }}
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                        {{ $riwayat->created_at->format('d/m/Y H:i') }}
+                                    </td>
+
+                                    <td class="px-5 py-4">
+                                        <p class="text-sm font-medium text-gray-800">
+                                            {{ $riwayat->pengubah?->name ?? 'Akun tidak tersedia' }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            {{ $riwayat->pengubah?->peran ?? '-' }}
+                                        </p>
+                                    </td>
+
+                                    <td class="px-5 py-4">
+                                        <p class="text-sm font-medium text-gray-800">
+                                            {{ $riwayat->nama_barang }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            {{ $riwayat->jenis_barang }}
+                                        </p>
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                        @if ($riwayat->jenis_sewa === 'di_tempat')
+                                            Di Tempat
+                                        @elseif ($riwayat->jenis_sewa === 'dibawa_pulang')
+                                            Dibawa Pulang
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        @if ($riwayat->aksi === 'ditambahkan')
+                                            <span
+                                                class="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                                                Ditambahkan
+                                            </span>
+                                        @elseif ($riwayat->aksi === 'diubah')
+                                            <span
+                                                class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                                                Diubah
+                                            </span>
+                                        @elseif ($riwayat->aksi === 'dihapus')
+                                            <span
+                                                class="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+                                                Dihapus
+                                            </span>
+                                        @else
+                                            <span
+                                                class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                                {{ ucfirst($riwayat->aksi) }}
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                        @if ($riwayat->harga_lama !== null)
+                                            Rp{{ number_format((float) $riwayat->harga_lama, 0, ',', '.') }}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-800">
+                                        @if ($riwayat->harga_baru !== null)
+                                            Rp{{ number_format((float) $riwayat->harga_baru, 0, ',', '.') }}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="px-5 py-10 text-center text-sm text-gray-500">
+                                        Belum ada riwayat perubahan harga.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="border-t border-gray-200 px-5 py-3">
+                    <p class="text-xs text-gray-500">
+                        Menampilkan maksimal 50 riwayat perubahan harga terbaru.
+                    </p>
+                </div>
+
             </div>
 
         </div>

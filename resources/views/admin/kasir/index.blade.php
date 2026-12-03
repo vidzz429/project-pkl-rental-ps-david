@@ -1,32 +1,41 @@
 <x-app-layout>
+
     <x-slot name="header">
         <div>
-            <p class="text-sm font-medium text-blue-600">RENTAL PLAYSTATION</p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">
+            <h2 class="text-xl font-semibold text-gray-800">
                 Manajemen Kasir
             </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Kelola akun dan status pengguna kasir aplikasi rental.
+            </p>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
+    <div class="min-h-screen bg-gray-50 py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-            <!-- Notifikasi -->
+            {{-- Notifikasi Berhasil --}}
             @if (session('success'))
                 <div class="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
                     {{ session('success') }}
                 </div>
             @endif
 
-            <!-- Daftar Kasir -->
-            <div x-data="{ kataKunci: '' }" class="overflow-hidden rounded-xl bg-white shadow-sm">
+            {{-- Notifikasi Error --}}
+            @if (session('error'))
+                <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-                <!-- Bagian Atas -->
+            <div x-data="{ kataKunci: '' }" class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+
+                {{-- Bagian Judul --}}
                 <div
                     class="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
 
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-800">
+                        <h3 class="text-base font-semibold text-gray-800">
                             Daftar Akun Kasir
                         </h3>
                         <p class="mt-1 text-sm text-gray-500">
@@ -34,137 +43,195 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-col gap-3 sm:flex-row">
+                    <a href="{{ route('admin.kasir.tambah') }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
 
-                        <!-- Pencarian -->
-                        <input type="text" x-model="kataKunci" placeholder="Cari nama atau email..."
-                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500 sm:w-64">
+                        Tambah Kasir
+                    </a>
 
-                        <!-- Tambah Kasir -->
-                        <a href="{{ route('admin.kasir.tambah') }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+                </div>
 
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
+                <div class="p-5">
 
-                            Tambah Kasir
-                        </a>
+                    {{-- Pencarian dan Total --}}
+                    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                        <div class="w-full sm:max-w-sm">
+                            <input type="text" x-model="kataKunci" placeholder="Cari nama atau email kasir..."
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+
+                        <p class="text-sm text-gray-500">
+                            Total:
+                            <span class="font-semibold text-gray-800">
+                                {{ $daftar_kasir->count() }} akun
+                            </span>
+                        </p>
+
                     </div>
-                </div>
 
-                <!-- Tabel -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
+                    {{-- Tabel Kasir --}}
+                    <div class="overflow-x-auto rounded-lg border border-gray-200">
+                        <table class="w-full min-w-[850px] divide-y divide-gray-200">
 
-                        <thead class="bg-[#080D35] text-xs uppercase text-white">
-                            <tr>
-                                <th class="px-6 py-4">No.</th>
-                                <th class="px-6 py-4">Nama Kasir</th>
-                                <th class="px-6 py-4">Email</th>
-                                <th class="px-6 py-4">Status Akun</th>
-                                <th class="px-6 py-4">Tanggal Dibuat</th>
-                                <th class="px-6 py-4 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-200">
-
-                            @forelse ($daftar_kasir as $kasir)
-                                <tr data-cari="{{ strtolower($kasir->name . ' ' . $kasir->email) }}"
-                                    x-show="$el.dataset.cari.includes(kataKunci.toLowerCase())"
-                                    class="transition hover:bg-blue-50/50">
-
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-500">
-                                        {{ $loop->iteration }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap px-6 py-4 font-medium text-gray-800">
-                                        {{ $kasir->name }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-600">
-                                        {{ $kasir->email }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap px-6 py-4">
-                                        @if ($kasir->aktif)
-                                            <span
-                                                class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                                Aktif
-                                            </span>
-                                        @else
-                                            <span
-                                                class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
-                                                Nonaktif
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-500">
-                                        {{ $kasir->created_at->format('d/m/Y') }}
-                                    </td>
-
-                                    <td class="whitespace-nowrap px-6 py-4">
-                                        <div class="flex items-center justify-center gap-2">
-
-                                            <!-- Ubah -->
-                                            <a href="{{ route('admin.kasir.ubah', $kasir->id) }}"
-                                                class="rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white">
-                                                Ubah
-                                            </a>
-
-                                            <!-- Aktif / Nonaktif -->
-                                            <form method="POST" action="{{ route('admin.kasir.status', $kasir->id) }}"
-                                                onsubmit="return confirm('Yakin ingin mengubah status akun kasir ini?')">
-
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <button type="submit"
-                                                    class="rounded-md border px-3 py-1.5 text-xs font-medium transition
-                                                    {{ $kasir->aktif
-                                                        ? 'border-red-200 text-red-600 hover:bg-red-600 hover:text-white'
-                                                        : 'border-green-200 text-green-600 hover:bg-green-600 hover:text-white' }}">
-
-                                                    {{ $kasir->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </td>
-
-                                </tr>
-
-                            @empty
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center">
-                                        <p class="font-medium text-gray-700">
-                                            Belum ada akun kasir.
-                                        </p>
-                                        <p class="mt-1 text-sm text-gray-500">
-                                            Silakan tambahkan akun kasir terlebih dahulu.
-                                        </p>
-                                    </td>
+                                    <th
+                                        class="w-14 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        No.
+                                    </th>
+
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Nama Kasir
+                                    </th>
+
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Email
+                                    </th>
+
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Status Akun
+                                    </th>
+
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Tanggal Dibuat
+                                    </th>
+
+                                    <th
+                                        class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Aksi
+                                    </th>
                                 </tr>
-                            @endforelse
+                            </thead>
 
-                        </tbody>
-                    </table>
+                            <tbody class="divide-y divide-gray-100 bg-white">
+
+                                @forelse ($daftar_kasir as $kasir)
+                                    <tr data-cari="{{ strtolower($kasir->name . ' ' . $kasir->email) }}"
+                                        x-show="$el.dataset.cari.includes(kataKunci.toLowerCase())"
+                                        class="transition hover:bg-gray-50">
+
+                                        {{-- Nomor --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-500">
+                                            {{ $loop->iteration }}
+                                        </td>
+
+                                        {{-- Nama Kasir --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-gray-800">
+                                            {{ $kasir->name }}
+                                        </td>
+
+                                        {{-- Email --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-600">
+                                            {{ $kasir->email }}
+                                        </td>
+
+                                        {{-- Status Akun --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm">
+                                            @if ($kasir->aktif)
+                                                <span
+                                                    class="inline-flex rounded-md bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                                                    Aktif
+                                                </span>
+                                            @else
+                                                <span
+                                                    class="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                                                    Nonaktif
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Tanggal Dibuat --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-600">
+                                            {{ $kasir->created_at?->format('d/m/Y') ?? '-' }}
+                                        </td>
+
+                                        {{-- Aksi --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5">
+                                            <div class="flex items-center justify-center gap-2">
+
+                                                {{-- Tombol Ubah --}}
+                                                <a href="{{ route('admin.kasir.ubah', $kasir->id) }}"
+                                                    class="inline-flex items-center justify-center rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white">
+                                                    Ubah
+                                                </a>
+
+                                                {{-- Tombol Aktif / Nonaktif --}}
+                                                <form method="POST"
+                                                    action="{{ route('admin.kasir.status', $kasir->id) }}"
+                                                    onsubmit="return confirm('Yakin ingin mengubah status akun kasir ini?')">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <button type="submit"
+                                                        class="inline-flex items-center justify-center rounded-md border px-3 py-1.5 text-xs font-medium transition
+                                                        {{ $kasir->aktif
+                                                            ? 'border-red-200 text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white'
+                                                            : 'border-green-200 text-green-600 hover:border-green-600 hover:bg-green-600 hover:text-white' }}">
+                                                        {{ $kasir->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                @empty
+
+                                    <tr>
+                                        <td colspan="6" class="px-4 py-10 text-center">
+                                            <p class="text-sm font-medium text-gray-600">
+                                                Belum ada akun kasir.
+                                            </p>
+                                            <p class="mt-1 text-xs text-gray-400">
+                                                Tambahkan akun kasir untuk mulai mengelola pengguna.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+
+                                {{-- Hasil Pencarian Tidak Ditemukan --}}
+                                @if ($daftar_kasir->count() > 0)
+                                    <tr x-show="
+                                            kataKunci.trim() !== ''
+                                            && ![...$el.parentElement.querySelectorAll('tr[data-cari]')]
+                                                .some(baris => baris.dataset.cari.includes(kataKunci.toLowerCase()))
+                                        "
+                                        x-cloak>
+                                        <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">
+                                            Akun kasir tidak ditemukan.
+                                        </td>
+                                    </tr>
+                                @endif
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {{-- Bagian Bawah --}}
+                    <div class="mt-4 border-t border-gray-100 pt-4">
+                        <p class="text-xs text-gray-500">
+                            Jumlah akun kasir yang terdaftar:
+                            <span class="font-semibold text-gray-700">
+                                {{ $daftar_kasir->count() }} akun
+                            </span>
+                        </p>
+                    </div>
+
                 </div>
-
-                <!-- Bagian Bawah -->
-                <div class="border-t border-gray-200 px-6 py-4">
-                    <p class="text-sm text-gray-500">
-                        Total akun kasir:
-                        <span class="font-semibold text-gray-800">
-                            {{ $daftar_kasir->count() }} akun
-                        </span>
-                    </p>
-                </div>
-
             </div>
+
         </div>
     </div>
+
 </x-app-layout>

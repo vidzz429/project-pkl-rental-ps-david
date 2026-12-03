@@ -1,234 +1,279 @@
+@php
+    $prefix = request()->routeIs('owner.*') ? 'owner' : 'admin';
+
+    $daftar_tempat = $daftar_tempat ?? ($daftarTempat ?? collect());
+
+    $jumlahTempat = $daftar_tempat->count();
+    $jumlahAktif = $daftar_tempat->where('status', 'aktif')->count();
+    $jumlahNonaktif = $daftar_tempat->where('status', 'nonaktif')->count();
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <p class="text-sm font-medium text-blue-600">
-                RENTAL PLAYSTATION
-            </p>
-
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">
+            <h2 class="text-xl font-semibold text-gray-800">
                 Data Tempat
             </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Kelola tempat penyewaan PS dan TV.
+            </p>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="py-8">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            @php
-                $awalanRoute = auth()->user()->peran === 'owner' ? 'owner' : 'admin';
-            @endphp
+            {{-- Notifikasi --}}
+            @if (session('success'))
+                <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-            <div x-data="{ kataKunci: '' }" class="overflow-hidden rounded-xl bg-white shadow-sm">
+            @if (session('error'))
+                <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-                {{-- Notifikasi --}}
-                @if (session('success'))
-                    <div class="m-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-                        {{ session('success') }}
-                    </div>
-                @endif
+            {{-- Ringkasan --}}
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                @if (session('error'))
-                    <div class="m-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {{ session('error') }}
-                    </div>
-                @endif
+                <div class="rounded-xl border border-gray-200 bg-white p-5">
+                    <p class="text-sm text-gray-500">Jumlah Tempat</p>
+                    <p class="mt-2 text-2xl font-semibold text-gray-800">
+                        {{ $jumlahTempat }}
+                    </p>
+                </div>
 
-                {{-- Bagian Atas --}}
+                <div class="rounded-xl border border-gray-200 bg-white p-5">
+                    <p class="text-sm text-gray-500">Tempat Aktif</p>
+                    <p class="mt-2 text-2xl font-semibold text-green-600">
+                        {{ $jumlahAktif }}
+                    </p>
+                </div>
+
+                <div class="rounded-xl border border-gray-200 bg-white p-5">
+                    <p class="text-sm text-gray-500">Tempat Nonaktif</p>
+                    <p class="mt-2 text-2xl font-semibold text-gray-600">
+                        {{ $jumlahNonaktif }}
+                    </p>
+                </div>
+
+            </div>
+
+            {{-- Daftar Tempat --}}
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+
                 <div
-                    class="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
-
+                    class="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-800">
-                            Daftar Tempat Bermain
+                        <h3 class="text-base font-semibold text-gray-800">
+                            Daftar Tempat
                         </h3>
-
                         <p class="mt-1 text-sm text-gray-500">
-                            Kelola tempat bermain beserta unit PS dan TV.
+                            Daftar seluruh tempat penyewaan.
                         </p>
                     </div>
 
-                    <div class="flex flex-col gap-3 sm:flex-row">
+                    <a href="{{ route($prefix . '.tempat.tambah') }}"
+                        class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+                        + Tambah Tempat
+                    </a>
+                </div>
 
-                        {{-- Pencarian --}}
-                        <input type="text" x-model="kataKunci" placeholder="Cari tempat, PS, atau TV..."
-                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500 sm:w-64">
-
-                        {{-- Tambah Tempat --}}
-                        <a href="{{ route($awalanRoute . '.tempat.tambah') }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-
-                            Tambah Tempat
-                        </a>
+                @if ($daftar_tempat->isEmpty())
+                    <div class="px-5 py-14 text-center">
+                        <p class="font-medium text-gray-700">
+                            Belum ada Tempat.
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Tambahkan Tempat untuk mulai mengatur pasangan PS dan TV.
+                        </p>
                     </div>
-                </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
 
-                {{-- Tabel Daftar Tempat --}}
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-
-                        <thead class="bg-[#080D35] text-xs uppercase text-white">
-                            <tr>
-                                <th class="px-6 py-4">No.</th>
-                                <th class="px-6 py-4">Kode Tempat</th>
-                                <th class="px-6 py-4">Nama Tempat</th>
-                                <th class="px-6 py-4">Unit PS</th>
-                                <th class="px-6 py-4">Unit TV</th>
-                                <th class="px-6 py-4">Status</th>
-                                <th class="px-6 py-4 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-200">
-
-                            @forelse ($daftar_tempat as $tempat)
-                                @php
-                                    $unitPs = $tempat->unitPs;
-                                    $unitTv = $tempat->unitTv;
-
-                                    $statusPs = $unitPs?->status;
-                                    $statusTv = $unitTv?->status;
-
-                                    $statusTempat = 'tersedia';
-
-                                    if ($statusPs === 'perbaikan' || $statusTv === 'perbaikan') {
-                                        $statusTempat = 'perbaikan';
-                                    } elseif ($statusPs === 'disewa' || $statusTv === 'disewa') {
-                                        $statusTempat = 'terpakai';
-                                    }
-
-                                    // Data yang digunakan untuk pencarian
-                                    $dataCari = strtolower(
-                                        implode(' ', [
-                                            $tempat->kode_tempat,
-                                            $tempat->nama_tempat,
-                                            $unitPs?->kode_ps,
-                                            $unitPs?->jenis_ps,
-                                            $unitTv?->kode_tv,
-                                            $unitTv?->merek_tv,
-                                            $unitTv?->ukuran_inci,
-                                            $statusTempat,
-                                        ]),
-                                    );
-                                @endphp
-
-                                <tr data-cari="{{ $dataCari }}"
-                                    x-show="$el.dataset.cari.includes(kataKunci.toLowerCase())"
-                                    class="transition hover:bg-blue-50/50">
-
-                                    {{-- Nomor --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-500">
-                                        {{ $loop->iteration }}
-                                    </td>
-
-                                    {{-- Kode Tempat --}}
-                                    <td class="whitespace-nowrap px-6 py-4 font-semibold text-gray-800">
-                                        {{ $tempat->kode_tempat }}
-                                    </td>
-
-                                    {{-- Nama Tempat --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-700">
-                                        {{ $tempat->nama_tempat }}
-                                    </td>
-
-                                    {{-- Informasi PS --}}
-                                    <td class="px-6 py-4">
-                                        @if ($unitPs)
-                                            <div class="font-semibold text-gray-800">
-                                                {{ $unitPs->kode_ps }}
-                                            </div>
-
-                                            <div class="mt-1 text-xs text-gray-500">
-                                                {{ $unitPs->jenis_ps }}
-                                            </div>
-                                        @else
-                                            <span class="text-gray-400">
-                                                Belum dipasangkan
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    {{-- Informasi TV --}}
-                                    <td class="px-6 py-4">
-                                        @if ($unitTv)
-                                            <div class="font-semibold text-gray-800">
-                                                {{ $unitTv->kode_tv }}
-                                            </div>
-
-                                            <div class="mt-1 text-xs text-gray-600">
-                                                {{ $unitTv->merek_tv }}
-                                                <span class="text-gray-400">·</span>
-                                                {{ $unitTv->ukuran_inci }} inci
-                                            </div>
-                                        @else
-                                            <span class="text-gray-400">
-                                                Belum dipasangkan
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    {{-- Status Tempat --}}
-                                    <td class="whitespace-nowrap px-6 py-4">
-
-                                        @if ($statusTempat === 'tersedia')
-                                            <span
-                                                class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                                Tersedia
-                                            </span>
-                                        @elseif ($statusTempat === 'terpakai')
-                                            <span
-                                                class="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
-                                                Terpakai
-                                            </span>
-                                        @else
-                                            <span
-                                                class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
-                                                Perbaikan
-                                            </span>
-                                        @endif
-                                    </td>
-                                    {{-- Aksi --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-center">
-                                        @if ($statusTempat !== 'terpakai')
-                                            <a href="{{ route($awalanRoute . '.tempat.ubah', $tempat->id) }}"
-                                                class="inline-flex items-center rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white">
-                                                Ubah
-                                            </a>
-                                        @else
-                                            <span class="text-xs text-orange-400">
-                                                Sedang digunakan
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <td colspan="7" class="px-6 py-12 text-center">
-                                        <p class="font-medium text-gray-700">
-                                            Belum ada tempat bermain.
-                                        </p>
-                                        <p class="mt-1 text-sm text-gray-500">
-                                            Silakan tambahkan tempat terlebih dahulu.
-                                        </p>
-                                    </td>
+                                    <th
+                                        class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Tempat
+                                    </th>
+                                    <th
+                                        class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Unit PS
+                                    </th>
+                                    <th
+                                        class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Unit TV
+                                    </th>
+                                    <th
+                                        class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Status
+                                    </th>
+                                    <th
+                                        class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Tindakan
+                                    </th>
                                 </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                {{-- Bagian Bawah --}}
-                <div class="border-t border-gray-200 px-6 py-4">
-                    <p class="text-sm text-gray-500">
-                        Total tempat:
-                        <span class="font-semibold text-gray-800">
-                            {{ $daftar_tempat->count() }} tempat
-                        </span>
-                    </p>
-                </div>
+                            </thead>
+
+                            <tbody class="divide-y divide-gray-100 bg-white">
+                                @foreach ($daftar_tempat as $tempat)
+                                    @php
+                                        $ps = $tempat->unitPs;
+                                        $tv = $tempat->unitTv;
+
+                                        $statusTempat = $tempat->status ?? 'aktif';
+
+                                        $sedangDigunakan = $ps?->status === 'disewa' || $tv?->status === 'disewa';
+
+                                        $siapDiaktifkan =
+                                            $ps &&
+                                            $tv &&
+                                            $ps->status === 'tersedia' &&
+                                            $tv->status === 'tersedia' &&
+                                            $ps->penempatan === 'di_tempat' &&
+                                            $tv->penempatan === 'di_tempat';
+                                    @endphp
+
+                                    <tr class="hover:bg-gray-50">
+
+                                        {{-- Identitas Tempat --}}
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            <p class="font-semibold text-gray-800">
+                                                {{ $tempat->nama_tempat }}
+                                            </p>
+                                            <p class="mt-1 text-xs text-gray-500">
+                                                {{ $tempat->kode_tempat }}
+                                            </p>
+                                        </td>
+
+                                        {{-- Unit PS --}}
+                                        <td class="px-5 py-4">
+                                            @if ($ps)
+                                                <p class="text-sm font-medium text-gray-800">
+                                                    {{ $ps->kode_ps }}
+                                                </p>
+                                                <p class="mt-1 text-xs text-gray-500">
+                                                    {{ $ps->jenis_ps }}
+                                                </p>
+                                                <p class="mt-1 text-xs text-gray-500">
+                                                    Status:
+                                                    {{ $ps->status === 'tersedia' ? 'Tersedia' : ($ps->status === 'disewa' ? 'Disewa' : ($ps->status === 'perbaikan' ? 'Perbaikan' : 'Nonaktif')) }}
+                                                </p>
+                                            @else
+                                                <span class="text-sm text-gray-400">
+                                                    Belum dipasangkan
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Unit TV --}}
+                                        <td class="px-5 py-4">
+                                            @if ($tv)
+                                                <p class="text-sm font-medium text-gray-800">
+                                                    {{ $tv->kode_tv }}
+                                                </p>
+                                                <p class="mt-1 text-xs text-gray-500">
+                                                    {{ $tv->merek_tv }}
+                                                    @if ($tv->ukuran_inci)
+                                                        · {{ $tv->ukuran_inci }} inci
+                                                    @endif
+                                                </p>
+                                                <p class="mt-1 text-xs text-gray-500">
+                                                    Status:
+                                                    {{ $tv->status === 'tersedia' ? 'Tersedia' : ($tv->status === 'disewa' ? 'Disewa' : ($tv->status === 'perbaikan' ? 'Perbaikan' : 'Nonaktif')) }}
+                                                </p>
+                                            @else
+                                                <span class="text-sm text-gray-400">
+                                                    Belum dipasangkan
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Status Tempat --}}
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            @if ($statusTempat === 'aktif')
+                                                <span
+                                                    class="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                                                    Aktif
+                                                </span>
+                                            @else
+                                                <span
+                                                    class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                                    Nonaktif
+                                                </span>
+                                            @endif
+
+                                            @if ($sedangDigunakan)
+                                                <p class="mt-2 text-xs text-orange-600">
+                                                    Sedang digunakan
+                                                </p>
+                                            @endif
+                                        </td>
+
+                                        {{-- Tindakan --}}
+                                        <td class="whitespace-nowrap px-5 py-4 text-right">
+                                            <div class="flex flex-wrap items-center justify-end gap-2">
+
+                                                @if ($sedangDigunakan)
+                                                    <span class="text-xs text-gray-400">
+                                                        Tidak dapat diubah saat disewa
+                                                    </span>
+                                                @else
+                                                    <a href="{{ route($prefix . '.tempat.ubah', $tempat->id) }}"
+                                                        class="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
+                                                        {{ $statusTempat === 'nonaktif' ? 'Pasangkan Unit' : 'Ubah' }}
+                                                    </a>
+
+                                                    @if ($statusTempat === 'aktif')
+                                                        <form
+                                                            action="{{ route($prefix . '.tempat.status', $tempat->id) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Nonaktifkan Tempat ini? Unit PS dan TV akan dilepas dari Tempat.');">
+                                                            @csrf
+                                                            @method('PATCH')
+
+                                                            <button type="submit"
+                                                                class="rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50">
+                                                                Nonaktifkan
+                                                            </button>
+                                                        </form>
+                                                    @elseif ($siapDiaktifkan)
+                                                        <form
+                                                            action="{{ route($prefix . '.tempat.status', $tempat->id) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Aktifkan kembali Tempat ini?');">
+                                                            @csrf
+                                                            @method('PATCH')
+
+                                                            <button type="submit"
+                                                                class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-blue-700">
+                                                                Aktifkan
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-xs text-gray-400">
+                                                            Pasangkan PS dan TV untuk mengaktifkan
+                                                        </span>
+                                                    @endif
+                                                @endif
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                @endforeach
+                            </tbody>
+
+                        </table>
+                    </div>
+                @endif
             </div>
+
         </div>
     </div>
 </x-app-layout>

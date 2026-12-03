@@ -1,574 +1,676 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Tambah Penyewaan
-        </h2>
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800">
+                Tambah Penyewaan
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Masukkan data pelanggan dan pilihan penyewaan.
+            </p>
+        </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-gray-50 py-6">
+        <div class="mx-auto max-w-5xl space-y-5 px-4 sm:px-6 lg:px-8">
 
-            <div x-data="{
-                jenisSewa: @js(old('jenis_sewa', 'di_tempat')),
-                tempatId: @js((string) old('tempat_id', '')),
-                unitPsId: @js((string) old('unit_ps_id', '')),
-                unitTvId: @js((string) old('unit_tv_id', '')),
-                lamaSewa: @js((int) old('lama_sewa', 1)),
-                metodePembayaran: @js(old('metode_pembayaran', 'cash')),
-                uangDibayar: @js(old('uang_dibayar', '')),
-                konfirmasiQris: @js((bool) old('konfirmasi_qris', false)),
-            
-                daftarTempat: @js(
-    $daftar_tempat
-        ->map(
-            fn($item) => [
-                'id' => (string) $item->id,
-                'kode' => $item->kode_tempat,
-                'jenis_ps' => $item->unitPs?->jenis_ps,
-            ],
-        )
-        ->values(),
+            <a href="{{ route('kasir.penyewaan.index') }}" class="text-sm text-blue-600 hover:underline">
+                &larr; Kembali ke daftar penyewaan
+            </a>
+
+            @if ($errors->any())
+                <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <p class="mb-2 font-semibold">
+                        Periksa kembali data berikut:
+                    </p>
+
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('kasir.penyewaan.simpan') }}" method="POST" enctype="multipart/form-data"
+                x-data="{
+                    jenisSewa: @js(old('jenis_sewa', 'di_tempat')),
+                    tempatId: @js((string) old('tempat_id', '')),
+                    unitPsId: @js((string) old('unit_ps_id', '')),
+                    unitTvId: @js((string) old('unit_tv_id', '')),
+                
+                    lamaSewa: @js((int) old('lama_sewa', 1)),
+                    metodePembayaran: @js(old('metode_pembayaran', 'cash')),
+                    uangDibayar: @js(old('uang_dibayar', '')),
+                    konfirmasiQris: @js((bool) old('konfirmasi_qris', false)),
+                
+                    jenisPsTempat: @js(
+    $daftar_tempat->mapWithKeys(
+        fn($tempat) => [
+            $tempat->id => $tempat->unitPs->jenis_ps,
+        ],
+    ),
 ),
-            
-                daftarPs: @js(
-    $daftar_ps
-        ->map(
-            fn($item) => [
-                'id' => (string) $item->id,
-                'kode' => $item->kode_ps,
-                'jenis_ps' => $item->jenis_ps,
-            ],
-        )
-        ->values(),
+                
+                    ukuranTvTempat: @js(
+    $daftar_tempat->mapWithKeys(
+        fn($tempat) => [
+            $tempat->id => $tempat->unitTv->ukuran_inci,
+        ],
+    ),
 ),
-            
-                daftarTv: @js(
-    $daftar_tv
-        ->map(
-            fn($item) => [
-                'id' => (string) $item->id,
-                'kode' => $item->kode_tv,
-                'ukuran' => $item->ukuran_inci,
-            ],
-        )
-        ->values(),
+                
+                    jenisPsUnit: @js(
+    $daftar_ps->mapWithKeys(
+        fn($ps) => [
+            $ps->id => $ps->jenis_ps,
+        ],
+    ),
 ),
-            
-                daftarHarga: @js(
+                
+                    ukuranTvUnit: @js(
+    $daftar_tv->mapWithKeys(
+        fn($tv) => [
+            $tv->id => $tv->ukuran_inci,
+        ],
+    ),
+),
+                
+                    tarifPs: @js(
     $daftar_harga
         ->map(
-            fn($item) => [
-                'jenis_sewa' => $item->jenis_sewa,
-                'jenis_ps' => $item->jenis_ps,
-                'harga' => $item->harga,
+            fn($harga) => [
+                'jenis_sewa' => $harga->jenis_sewa,
+                'jenis_ps' => $harga->jenis_ps,
+                'harga' => (float) $harga->harga,
             ],
         )
         ->values(),
 ),
-            
-                daftarHargaTv: @js(
+                
+                    tarifTv: @js(
     $daftar_harga_tv
         ->map(
-            fn($item) => [
-                'ukuran' => $item->ukuran_inci,
-                'harga' => $item->harga,
+            fn($harga) => [
+                'ukuran_inci' => $harga->ukuran_inci,
+                'harga' => (float) $harga->harga,
             ],
         )
         ->values(),
 ),
-            
-                get jenisPs() {
-                    if (this.jenisSewa === 'di_tempat') {
-                        return this.daftarTempat.find(
-                            item => item.id === this.tempatId
-                        )?.jenis_ps ?? '';
+                
+                    // Jenis PS yang dipilih.
+                    get jenisPsTerpilih() {
+                        if (this.jenisSewa === 'di_tempat') {
+                            return this.jenisPsTempat[this.tempatId] ?? null;
+                        }
+                
+                        return this.jenisPsUnit[this.unitPsId] ?? null;
+                    },
+                
+                    // Ukuran TV yang dipilih.
+                    get ukuranTvTerpilih() {
+                        if (this.jenisSewa === 'di_tempat') {
+                            return this.ukuranTvTempat[this.tempatId] ?? null;
+                        }
+                
+                        return this.ukuranTvUnit[this.unitTvId] ?? null;
+                    },
+                
+                    // Harga PS.
+                    get hargaPsSatuan() {
+                        if (!this.jenisPsTerpilih) {
+                            return null;
+                        }
+                
+                        const data = this.tarifPs.find(item =>
+                            item.jenis_sewa === this.jenisSewa &&
+                            item.jenis_ps === this.jenisPsTerpilih
+                        );
+                
+                        return data ? data.harga : null;
+                    },
+                
+                    // Harga TV hanya berlaku untuk Dibawa Pulang.
+                    get hargaTvSatuan() {
+                        if (this.jenisSewa === 'di_tempat') {
+                            return 0;
+                        }
+                
+                        if (this.unitTvId === '') {
+                            return 0;
+                        }
+                
+                        if (!this.ukuranTvTerpilih) {
+                            return null;
+                        }
+                
+                        const data = this.tarifTv.find(item =>
+                            Number(item.ukuran_inci) === Number(this.ukuranTvTerpilih)
+                        );
+                
+                        return data ? data.harga : null;
+                    },
+                
+                    // Total harga.
+                    get totalBayar() {
+                        if (this.hargaPsSatuan === null) {
+                            return null;
+                        }
+                
+                        if (this.hargaTvSatuan === null) {
+                            return null;
+                        }
+                
+                        return (
+                            this.hargaPsSatuan + this.hargaTvSatuan
+                        ) * Number(this.lamaSewa || 0);
+                    },
+                
+                    get pembayaranCashValid() {
+                        return this.totalBayar !== null &&
+                            Number(this.uangDibayar || 0) >= this.totalBayar;
+                    },
+                
+                    get uangKembalian() {
+                        if (this.totalBayar === null) {
+                            return 0;
+                        }
+                
+                        return Math.max(
+                            Number(this.uangDibayar || 0) - this.totalBayar,
+                            0
+                        );
+                    },
+                
+                    get kekuranganBayar() {
+                        if (this.totalBayar === null) {
+                            return 0;
+                        }
+                
+                        return Math.max(
+                            this.totalBayar - Number(this.uangDibayar || 0),
+                            0
+                        );
+                    },
+                
+                    // Validasi pembayaran.
+                    get pembayaranValid() {
+                        if (
+                            this.totalBayar === null ||
+                            this.totalBayar <= 0
+                        ) {
+                            return false;
+                        }
+                
+                        if (this.metodePembayaran === 'cash') {
+                            return this.pembayaranCashValid;
+                        }
+                
+                        return this.metodePembayaran === 'qris' &&
+                            this.konfirmasiQris;
+                    },
+                
+                    formatRupiah(value) {
+                        return new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            maximumFractionDigits: 0
+                        }).format(Number(value || 0));
+                    },
+                
+                    resetSimulasi() {
+                        this.konfirmasiQris = false;
+                    },
+                
+                    gantiJenisSewa() {
+                        this.tempatId = '';
+                        this.unitPsId = '';
+                        this.unitTvId = '';
+                        this.resetSimulasi();
                     }
-            
-                    return this.daftarPs.find(
-                        item => item.id === this.unitPsId
-                    )?.jenis_ps ?? '';
-                },
-            
-                get hargaPs() {
-                    const harga = this.daftarHarga.find(item =>
-                        item.jenis_sewa === this.jenisSewa &&
-                        item.jenis_ps === this.jenisPs
-                    );
-            
-                    return harga ? Number(harga.harga) : 0;
-                },
-            
-                get ukuranTv() {
-                    return this.daftarTv.find(
-                        item => item.id === this.unitTvId
-                    )?.ukuran ?? '';
-                },
-            
-                get hargaTv() {
-                    if (
-                        this.jenisSewa !== 'dibawa_pulang' ||
-                        !this.unitTvId
-                    ) {
-                        return 0;
-                    }
-            
-                    const harga = this.daftarHargaTv.find(
-                        item => Number(item.ukuran) === Number(this.ukuranTv)
-                    );
-            
-                    return harga ? Number(harga.harga) : 0;
-                },
-            
-                get totalHarga() {
-                    return (
-                        (this.hargaPs + this.hargaTv) *
-                        Number(this.lamaSewa || 0)
-                    );
-                },
-            
-                get kembalian() {
-                    if (this.metodePembayaran !== 'cash') {
-                        return 0;
-                    }
-            
-                    return Math.max(
-                        0,
-                        Number(this.uangDibayar || 0) - this.totalHarga
-                    );
-                },
-            
-                formatRupiah(nilai) {
-                    return 'Rp ' + Number(nilai || 0).toLocaleString('id-ID');
-                }
-            }" class="space-y-6">
+                }">
+                @csrf
 
-                {{-- PESAN KESALAHAN UMUM --}}
-                @if ($errors->any())
-                    <div class="rounded-lg bg-red-50 border border-red-200 p-4">
-                        <p class="font-semibold text-red-700 mb-2">
-                            Periksa kembali data berikut:
-                        </p>
+                {{-- JENIS PENYEWAAN --}}
+                <section class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Jenis Penyewaan
+                    </h3>
 
-                        <ul class="list-disc pl-5 text-sm text-red-600 space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                        <label class="flex cursor-pointer items-start gap-3 rounded-md border p-4"
+                            :class="jenisSewa === 'di_tempat'
+                                ?
+                                'border-blue-500 bg-blue-50' :
+                                'border-gray-200'">
+                            <input type="radio" name="jenis_sewa" value="di_tempat" x-model="jenisSewa"
+                                @change="gantiJenisSewa()" class="mt-1 text-blue-600">
+
+                            <span>
+                                <strong class="block text-sm text-gray-800">
+                                    Di Tempat
+                                </strong>
+
+                                <span class="mt-1 block text-xs text-gray-500">
+                                    Pelanggan bermain di rental menggunakan PS dan TV. TV merupakan fasilitas tempat.
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="flex cursor-pointer items-start gap-3 rounded-md border p-4"
+                            :class="jenisSewa === 'dibawa_pulang'
+                                ?
+                                'border-blue-500 bg-blue-50' :
+                                'border-gray-200'">
+                            <input type="radio" name="jenis_sewa" value="dibawa_pulang" x-model="jenisSewa"
+                                @change="gantiJenisSewa()" class="mt-1 text-blue-600">
+
+                            <span>
+                                <strong class="block text-sm text-gray-800">
+                                    Dibawa Pulang
+                                </strong>
+
+                                <span class="mt-1 block text-xs text-gray-500">
+                                    PS dibawa pelanggan. TV dapat ditambahkan dengan biaya terpisah.
+                                </span>
+                            </span>
+                        </label>
+
                     </div>
-                @endif
 
-                <form method="POST" action="{{ route('kasir.penyewaan.simpan') }}" class="space-y-6">
-                    @csrf
+                    @error('jenis_sewa')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </section>
 
-                    {{-- DATA PELANGGAN --}}
-                    <div class="bg-white shadow-sm rounded-xl p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-5">
-                            Data Pelanggan
-                        </h3>
+                {{-- DATA PELANGGAN --}}
+                <section class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Data Pelanggan
+                    </h3>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Nama Pelanggan
-                                </label>
-
-                                <input type="text" name="nama_pelanggan" value="{{ old('nama_pelanggan') }}"
-                                    maxlength="255" required placeholder="Masukkan nama pelanggan"
-                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-
-                                @error('nama_pelanggan')
-                                    <p class="text-sm text-red-600 mt-1">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Nomor HP
-                                    <span class="text-gray-400 font-normal">
-                                        (Wajib untuk dibawa pulang)
-                                    </span>
-                                </label>
-
-                                <input type="text" name="no_hp" value="{{ old('no_hp') }}" maxlength="20"
-                                    placeholder="Contoh: 081234567890" x-bind:required="jenisSewa === 'dibawa_pulang'"
-                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-
-                                @error('no_hp')
-                                    <p class="text-sm text-red-600 mt-1">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- JENIS PENYEWAAN --}}
-                    <div class="bg-white shadow-sm rounded-xl p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-5">
-                            Jenis Penyewaan
-                        </h3>
+                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                Pilih Jenis Penyewaan
+                            <label for="nama_pelanggan" class="mb-1 block text-sm font-medium text-gray-700">
+                                Nama Pelanggan
                             </label>
 
-                            <select name="jenis_sewa" x-model="jenisSewa"
-                                x-on:change="
-                                    tempatId = '';
-                                    unitPsId = '';
-                                    unitTvId = '';
-                                "
-                                required
-                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                <option value="di_tempat">
-                                    Sewa di Tempat
-                                </option>
+                            <input type="text" name="nama_pelanggan" id="nama_pelanggan"
+                                value="{{ old('nama_pelanggan') }}" maxlength="255" required
+                                placeholder="Nama pelanggan"
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
 
-                                <option value="dibawa_pulang">
-                                    Dibawa Pulang
-                                </option>
-                            </select>
-
-                            @error('jenis_sewa')
-                                <p class="text-sm text-red-600 mt-1">
-                                    {{ $message }}
-                                </p>
+                            @error('nama_pelanggan')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        {{-- PILIH TEMPAT --}}
-                        <div class="mt-5" x-show="jenisSewa === 'di_tempat'" x-cloak>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                Pilih Tempat
+                        <div x-show="jenisSewa === 'dibawa_pulang'">
+                            <label for="no_hp" class="mb-1 block text-sm font-medium text-gray-700">
+                                Nomor HP
                             </label>
 
-                            <select name="tempat_id" x-model="tempatId" x-bind:required="jenisSewa === 'di_tempat'"
-                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                <option value="">
-                                    Pilih tempat bermain
-                                </option>
+                            <input type="text" name="no_hp" id="no_hp" value="{{ old('no_hp') }}"
+                                maxlength="20" placeholder="08xxxxxxxxxx" :required="jenisSewa === 'dibawa_pulang'"
+                                :disabled="jenisSewa !== 'dibawa_pulang'"
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
 
-                                @foreach ($daftar_tempat as $tempat)
-                                    <option value="{{ $tempat->id }}">
-                                        {{ $tempat->kode_tempat }}
-                                        - {{ $tempat->unitPs?->jenis_ps }}
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            @error('tempat_id')
-                                <p class="text-sm text-red-600 mt-1">
-                                    {{ $message }}
-                                </p>
+                            @error('no_hp')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
+                        </div>
 
-                            <p class="text-sm text-gray-500 mt-2">
-                                PS dan TV menggunakan unit yang sudah terpasang
-                                di tempat tersebut. TV sudah termasuk biaya sewa.
+                    </div>
+                </section>
+
+                {{-- PILIH TEMPAT --}}
+                <section x-show="jenisSewa === 'di_tempat'" class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Pilih Tempat Bermain
+                    </h3>
+
+                    <div class="mt-4">
+                        <label for="tempat_id" class="mb-1 block text-sm font-medium text-gray-700">
+                            Tempat
+                        </label>
+
+                        <select name="tempat_id" id="tempat_id" x-model="tempatId" @change="resetSimulasi()"
+                            :required="jenisSewa === 'di_tempat'" :disabled="jenisSewa !== 'di_tempat'"
+                            class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                            <option value="">Pilih tempat</option>
+
+                            @foreach ($daftar_tempat as $tempat)
+                                <option value="{{ $tempat->id }}">
+                                    {{ $tempat->kode_tempat }}
+                                    — {{ $tempat->unitPs->kode_ps }}
+                                    / {{ $tempat->unitTv->kode_tv }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('tempat_id')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        @if ($daftar_tempat->isEmpty())
+                            <p class="mt-2 text-xs text-red-600">
+                                Tidak ada tempat bermain yang tersedia.
                             </p>
+                        @endif
+                    </div>
+                </section>
 
-                            @if ($daftar_tempat->isEmpty())
-                                <p class="text-sm text-red-600 mt-2">
-                                    Belum ada tempat dengan PS dan TV yang tersedia.
-                                </p>
-                            @endif
-                        </div>
+                {{-- PILIH UNIT DIBAWA PULANG --}}
+                <section x-show="jenisSewa === 'dibawa_pulang'" class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Pilihan Unit
+                    </h3>
 
-                        {{-- PILIH PS DIBAWA PULANG --}}
-                        <div class="mt-5" x-show="jenisSewa === 'dibawa_pulang'" x-cloak>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                Pilih Unit PS
+                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                        <div>
+                            <label for="unit_ps_id" class="mb-1 block text-sm font-medium text-gray-700">
+                                Unit PlayStation
                             </label>
 
-                            <select name="unit_ps_id" x-model="unitPsId" x-bind:required="jenisSewa === 'dibawa_pulang'"
-                                class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                <option value="">
-                                    Pilih PS yang akan dibawa pulang
-                                </option>
+                            <select name="unit_ps_id" id="unit_ps_id" x-model="unitPsId" @change="resetSimulasi()"
+                                :required="jenisSewa === 'dibawa_pulang'" :disabled="jenisSewa !== 'dibawa_pulang'"
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="">Pilih unit PS</option>
 
                                 @foreach ($daftar_ps as $ps)
                                     <option value="{{ $ps->id }}">
-                                        {{ $ps->kode_ps }} - {{ $ps->jenis_ps }}
+                                        {{ $ps->kode_ps }} — {{ $ps->jenis_ps }}
                                     </option>
                                 @endforeach
                             </select>
 
                             @error('unit_ps_id')
-                                <p class="text-sm text-red-600 mt-1">
-                                    {{ $message }}
-                                </p>
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
 
                             @if ($daftar_ps->isEmpty())
-                                <p class="text-sm text-red-600 mt-2">
-                                    Belum ada PS yang tersedia untuk dibawa pulang.
+                                <p class="mt-1 text-xs text-red-600">
+                                    Tidak ada PS tersedia untuk dibawa pulang.
                                 </p>
                             @endif
-
-                            {{-- PILIH TV TAMBAHAN --}}
-                            <div class="mt-5">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    TV Tambahan
-                                </label>
-
-                                <select name="unit_tv_id" x-model="unitTvId"
-                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                    <option value="">
-                                        Tidak membawa TV
-                                    </option>
-
-                                    @foreach ($daftar_tv as $tv)
-                                        <option value="{{ $tv->id }}">
-                                            {{ $tv->kode_tv }}
-                                            - {{ $tv->ukuran_inci }}"
-                                        </option>
-                                    @endforeach
-                                </select>
-
-                                @error('unit_tv_id')
-                                    <p class="text-sm text-red-600 mt-1">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-
-                                <p class="text-sm text-gray-500 mt-2">
-                                    TV bersifat pilihan. Biaya tambahan mengikuti
-                                    ukuran inci TV yang dipilih.
-                                </p>
-                            </div>
                         </div>
-                    </div>
-
-                    {{-- LAMA SEWA --}}
-                    <div class="bg-white shadow-sm rounded-xl p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-5">
-                            Lama Penyewaan
-                        </h3>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                Lama Sewa
+                            <label for="unit_tv_id" class="mb-1 block text-sm font-medium text-gray-700">
+                                Tambahan TV
+                                <span class="text-gray-400">(Opsional)</span>
                             </label>
 
-                            <div class="flex items-center gap-3">
-                                <input type="number" name="lama_sewa" min="1" max="999"
-                                    x-model.number="lamaSewa" required
-                                    class="w-full sm:max-w-xs rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                            <select name="unit_tv_id" id="unit_tv_id" x-model="unitTvId" @change="resetSimulasi()"
+                                :disabled="jenisSewa !== 'dibawa_pulang'"
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="">Tanpa TV</option>
 
-                                <span class="text-sm font-medium text-gray-600"
-                                    x-text="jenisSewa === 'di_tempat' ? 'Jam' : 'Hari'"></span>
-                            </div>
+                                @foreach ($daftar_tv as $tv)
+                                    <option value="{{ $tv->id }}">
+                                        {{ $tv->kode_tv }} — {{ $tv->ukuran_inci }} inci
+                                    </option>
+                                @endforeach
+                            </select>
 
-                            @error('lama_sewa')
-                                <p class="text-sm text-red-600 mt-1">
-                                    {{ $message }}
-                                </p>
+                            @error('unit_tv_id')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
+
                     </div>
 
-                    {{-- RINCIAN HARGA --}}
-                    <div class="bg-white shadow-sm rounded-xl p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-5">
-                            Rincian Harga
-                        </h3>
+                    {{-- DOKUMEN PELANGGAN --}}
+                    <div class="mt-5 border-t border-gray-100 pt-5">
+                        <h4 class="text-sm font-semibold text-gray-800">
+                            Dokumen Pelanggan
+                        </h4>
 
-                        <div class="space-y-3 text-sm">
-                            <div class="flex justify-between gap-4">
-                                <span class="text-gray-600">
-                                    Jenis PS
-                                </span>
+                        <p class="mt-1 text-xs text-gray-500">
+                            KTP dan foto kondisi PS wajib diunggah sebelum unit diserahkan.
+                        </p>
 
-                                <span class="font-medium text-gray-800" x-text="jenisPs || '-'"></span>
+                        <div class="mt-4 space-y-4">
+
+                            <div>
+                                <label for="ktp" class="mb-1 block text-sm font-medium text-gray-700">
+                                    Foto KTP
+                                </label>
+
+                                <input type="file" name="ktp" id="ktp"
+                                    accept="image/jpeg,image/png,image/webp" :required="jenisSewa === 'dibawa_pulang'"
+                                    :disabled="jenisSewa !== 'dibawa_pulang'"
+                                    class="block w-full rounded-md border border-gray-300 text-sm file:mr-3 file:border-0 file:bg-gray-100 file:px-3 file:py-2.5 file:text-sm file:font-medium">
+
+                                @error('ktp')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
 
-                            <div class="flex justify-between gap-4">
-                                <span class="text-gray-600">
-                                    Harga PS
-                                </span>
+                            <div>
+                                <label for="foto_sebelum" class="mb-1 block text-sm font-medium text-gray-700">
+                                    Foto Kondisi PS Sebelum Diserahkan
+                                </label>
 
-                                <span class="font-medium text-gray-800" x-text="formatRupiah(hargaPs)"></span>
+                                <input type="file" name="foto_sebelum[]" id="foto_sebelum"
+                                    accept="image/jpeg,image/png,image/webp" multiple
+                                    :required="jenisSewa === 'dibawa_pulang'"
+                                    :disabled="jenisSewa !== 'dibawa_pulang'"
+                                    class="block w-full rounded-md border border-gray-300 text-sm file:mr-3 file:border-0 file:bg-gray-100 file:px-3 file:py-2.5 file:text-sm file:font-medium">
+
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Bisa mengunggah beberapa foto. Maksimal 10 foto, 5 MB per foto.
+                                </p>
+
+                                @error('foto_sebelum')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+
+                                @error('foto_sebelum.*')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
 
-                            <div class="flex justify-between gap-4">
-                                <span class="text-gray-600">
-                                    Harga TV
-                                </span>
+                        </div>
+                    </div>
+                </section>
 
-                                <span class="font-medium text-gray-800" x-text="formatRupiah(hargaTv)"></span>
-                            </div>
+                {{-- DURASI --}}
+                <section class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Durasi Penyewaan
+                    </h3>
 
-                            <div class="flex justify-between gap-4">
-                                <span class="text-gray-600">
-                                    Lama Sewa
-                                </span>
+                    <div class="mt-4 max-w-sm">
+                        <label for="lama_sewa" class="mb-1 block text-sm font-medium text-gray-700">
+                            Lama Penyewaan
+                        </label>
 
-                                <span class="font-medium text-gray-800"
-                                    x-text="lamaSewa + (jenisSewa === 'di_tempat' ? ' jam' : ' hari')"></span>
-                            </div>
+                        <div class="flex gap-2">
+                            <input type="number" name="lama_sewa" id="lama_sewa" x-model.number="lamaSewa"
+                                @input="resetSimulasi()" min="1" max="999" step="1" required
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
 
-                            <div class="border-t border-gray-200 pt-4 flex justify-between gap-4">
+                            <span
+                                class="flex min-w-16 items-center justify-center rounded-md bg-gray-100 px-3 text-sm font-medium text-gray-700"
+                                x-text="jenisSewa === 'di_tempat' ? 'Jam' : 'Hari'">
+                                Jam
+                            </span>
+                        </div>
+
+                        @error('lama_sewa')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </section>
+
+                {{-- RINGKASAN HARGA --}}
+                <section class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-sm text-gray-800">
+                        Ringkasan Harga
+                    </h3>
+
+                    <div class="mt-4 space-y-3 text-sm">
+
+                        <div class="flex justify-between gap-3">
+                            <span class="text-gray-500">
+                                Harga PS per satuan
+                            </span>
+
+                            <strong class="text-right text-gray-800"
+                                x-text="hargaPsSatuan === null
+                                    ? 'Belum tersedia'
+                                    : formatRupiah(hargaPsSatuan)">
+                                -
+                            </strong>
+                        </div>
+
+                        <div class="flex justify-between gap-3">
+                            <span class="text-gray-500">
+                                Harga TV per satuan
+                            </span>
+
+                            <strong class="text-right text-gray-800"
+                                x-text="
+                                    jenisSewa === 'di_tempat'
+                                        ? 'Gratis (Fasilitas Tempat)'
+                                        : unitTvId === ''
+                                            ? 'Tidak menggunakan TV'
+                                            : hargaTvSatuan === null
+                                                ? 'Belum tersedia'
+                                                : formatRupiah(hargaTvSatuan)
+                                ">
+                                -
+                            </strong>
+                        </div>
+
+                        <div class="flex justify-between gap-3">
+                            <span class="text-gray-500">
+                                Durasi
+                            </span>
+
+                            <strong class="text-gray-800"
+                                x-text="lamaSewa + (jenisSewa === 'di_tempat' ? ' Jam' : ' Hari')">
+                                1 Jam
+                            </strong>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-4">
+                            <div class="flex items-center justify-between gap-3">
                                 <span class="font-semibold text-gray-800">
                                     Total Pembayaran
                                 </span>
 
-                                <span class="text-lg font-bold text-indigo-600"
-                                    x-text="formatRupiah(totalHarga)"></span>
+                                <strong class="text-sm text-blue-700"
+                                    x-text="totalBayar === null
+                                        ? 'Belum tersedia'
+                                        : formatRupiah(totalBayar)">
+                                    Rp0
+                                </strong>
                             </div>
                         </div>
 
-                        <div class="mt-4 rounded-lg bg-yellow-50 border border-yellow-200 p-3 text-sm text-yellow-800"
-                            x-show="jenisPs && hargaPs <= 0" x-cloak>
-                            Harga sewa untuk jenis PS ini belum diatur oleh Owner.
-                        </div>
-
-                        <div class="mt-4 rounded-lg bg-yellow-50 border border-yellow-200 p-3 text-sm text-yellow-800"
-                            x-show="jenisSewa === 'dibawa_pulang' && unitTvId && hargaTv <= 0" x-cloak>
-                            Harga tambahan untuk ukuran TV ini belum diatur oleh Owner.
-                        </div>
                     </div>
+                </section>
 
-                    {{-- PEMBAYARAN --}}
-                    <div class="bg-white shadow-sm rounded-xl p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-5">
-                            Pembayaran
-                        </h3>
+                {{-- PEMBAYARAN --}}
+                <section class="rounded-lg border border-gray-200 bg-white p-5">
+                    <h3 class="font-semibold text-gray-800">
+                        Pembayaran
+                    </h3>
 
-                        <div class="space-y-5">
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Metode Pembayaran
-                                </label>
-
-                                <select name="metode_pembayaran" x-model="metodePembayaran"
-                                    x-on:change="konfirmasiQris = false" required
-                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                    <option value="cash">
-                                        Tunai / Cash
-                                    </option>
-
-                                    <option value="qris">
-                                        QRIS
-                                    </option>
-                                </select>
-
-                                @error('metode_pembayaran')
-                                    <p class="text-sm text-red-600 mt-1">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            {{-- PEMBAYARAN CASH --}}
-                            <div x-show="metodePembayaran === 'cash'" x-cloak>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Uang Diterima
-                                </label>
-
-                                <input type="number" name="uang_dibayar" min="0" step="1"
-                                    x-model="uangDibayar" x-bind:required="metodePembayaran === 'cash'"
-                                    placeholder="Masukkan jumlah uang"
-                                    class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-
-                                @error('uang_dibayar')
-                                    <p class="text-sm text-red-600 mt-1">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-
-                                <div class="mt-3 flex justify-between text-sm">
-                                    <span class="text-gray-600">
-                                        Uang Kembalian
-                                    </span>
-
-                                    <span class="font-semibold text-green-700"
-                                        x-text="formatRupiah(kembalian)"></span>
-                                </div>
-
-                                <p class="text-sm text-red-600 mt-2"
-                                    x-show="uangDibayar !== '' && Number(uangDibayar) < totalHarga" x-cloak>
-                                    Uang yang diterima masih kurang.
-                                </p>
-                            </div>
-
-                            {{-- PEMBAYARAN QRIS --}}
-                            <div x-show="metodePembayaran === 'qris'" x-cloak
-                                class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
-                                <p class="font-semibold">
-                                    Pembayaran menggunakan QRIS
-                                </p>
-
-                                <p class="mt-2">
-                                    Total yang harus diterima:
-                                </p>
-
-                                <p class="mt-1 text-xl font-bold" x-text="formatRupiah(totalHarga)"></p>
-
-                                <p class="mt-3">
-                                    Pastikan dana benar-benar masuk ke rekening
-                                    atau aplikasi merchant rental. Jangan hanya
-                                    mengandalkan tangkapan layar dari pelanggan.
-                                </p>
-
-                                <label
-                                    class="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-blue-200 bg-white p-3">
-                                    <input type="checkbox" name="konfirmasi_qris" value="1"
-                                        x-model="konfirmasiQris" x-bind:required="metodePembayaran === 'qris'"
-                                        x-bind:disabled="metodePembayaran !== 'qris'"
-                                        class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-
-                                    <span class="font-medium text-gray-800">
-                                        Saya sudah memastikan pembayaran QRIS
-                                        benar-benar diterima.
-                                    </span>
-                                </label>
-
-                                @error('konfirmasi_qris')
-                                    <p class="mt-2 text-sm text-red-600">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {{-- INFORMASI KTP --}}
-                    <div class="rounded-lg bg-blue-50 border border-blue-200 p-4 text-sm text-blue-800"
-                        x-show="jenisSewa === 'dibawa_pulang'" x-cloak>
-                        <p class="font-semibold mb-1">
-                            Informasi Jaminan KTP
+                    <div class="mt-4">
+                        <p class="mb-2 text-sm font-medium text-gray-700">
+                            Metode Pembayaran
                         </p>
 
-                        KTP asli pelanggan ditahan selama penyewaan dibawa pulang.
-                        KTP dikembalikan setelah barang dikembalikan dan seluruh
-                        denda, apabila ada, telah dilunasi.
+                        <div class="flex gap-5">
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="radio" name="metode_pembayaran" value="cash"
+                                    x-model="metodePembayaran" @change="resetSimulasi()" class="text-blue-600"
+                                    required>
+                                Cash
+                            </label>
+
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="radio" name="metode_pembayaran" value="qris"
+                                    x-model="metodePembayaran" class="text-blue-600" required>
+                                QRIS
+                            </label>
+                        </div>
+
+                        @error('metode_pembayaran')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
-                    {{-- TOMBOL --}}
-                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-3">
-                        <a href="{{ route('kasir.penyewaan.index') }}"
-                            class="inline-flex justify-center px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
-                            Batal
-                        </a>
+                    {{-- PEMBAYARAN CASH --}}
+                    <div x-show="metodePembayaran === 'cash'" class="mt-5">
+                        <label for="uang_dibayar" class="mb-1 block text-sm font-medium text-gray-700">
+                            Uang yang Diterima
+                        </label>
 
-                        <button type="submit"
-                            x-bind:disabled="totalHarga <= 0 ||
-                                hargaPs <= 0 ||
-                                (jenisSewa === 'dibawa_pulang' && unitTvId && hargaTv <= 0) ||
-                                (metodePembayaran === 'cash' && Number(uangDibayar || 0) < totalHarga) ||
-                                (metodePembayaran === 'qris' && !konfirmasiQris)"
-                            class="inline-flex justify-center px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">
-                            Simpan Transaksi
-                        </button>
+                        <div class="flex">
+                            <span class="rounded-l-md border border-r-0 bg-gray-50 px-3 py-2 text-sm">
+                                Rp
+                            </span>
+
+                            <input type="number" name="uang_dibayar" id="uang_dibayar" x-model="uangDibayar"
+                                min="0" step="1" :required="metodePembayaran === 'cash'"
+                                :disabled="metodePembayaran !== 'cash'" placeholder="Masukkan nominal"
+                                class="w-full rounded-r-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+
+                        @error('uang_dibayar')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        <div class="mt-3 flex justify-between text-sm">
+                            <span class="text-gray-500">
+                                Kembalian
+                            </span>
+
+                            <strong class="text-gray-800" x-text="formatRupiah(uangKembalian)">
+                                Rp0
+                            </strong>
+                        </div>
+
+                        <p x-show="Number(uangDibayar || 0) < totalBayar && totalBayar !== null"
+                            class="mt-2 text-xs text-red-600">
+                            Uang masih kurang
+                            <span x-text="formatRupiah(kekuranganBayar)"></span>.
+                        </p>
                     </div>
 
-                </form>
-            </div>
+                    {{-- KOMPONEN QRIS BERSAMA --}}
+                    <x-qris-simulasi total-expression="totalBayar" show-expression="metodePembayaran === 'qris'"
+                        confirmation-variable="konfirmasiQris" input-name="konfirmasi_qris" />
+
+                    @error('konfirmasi_qris')
+                        <p class="mt-2 text-xs text-red-600">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </section>
+
+                {{-- TOMBOL --}}
+                <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+
+                    <a href="{{ route('kasir.penyewaan.index') }}"
+                        class="rounded-md border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Batal
+                    </a>
+
+                    <button type="submit" :disabled="!pembayaranValid"
+                        class="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300">
+                        Simpan Penyewaan
+                    </button>
+
+                </div>
+
+            </form>
         </div>
     </div>
 </x-app-layout>

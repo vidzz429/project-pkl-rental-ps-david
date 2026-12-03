@@ -1,228 +1,310 @@
 
 <x-app-layout>
+
     <x-slot name="header">
         <div>
-            <p class="text-sm font-medium text-blue-600">
-                RENTAL PLAYSTATION
-            </p>
-
-            <h2 class="mt-1 text-xl font-semibold text-gray-800">
-                Data TV
+            <h2 class="text-xl font-semibold text-gray-800">
+                Daftar Unit TV
             </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Kelola data dan status seluruh unit TV rental.
+            </p>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-10">
+    <div class="min-h-screen bg-gray-50 py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-            {{-- Notifikasi berhasil --}}
+            {{-- Pesan Berhasil --}}
             @if (session('success'))
                 <div class="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
                     {{ session('success') }}
                 </div>
             @endif
 
-            {{-- Daftar unit TV --}}
-            <div x-data="{ kataKunci: '' }"
-                 class="overflow-hidden rounded-xl bg-white shadow-sm">
+            {{-- Pesan Error --}}
+            @if (session('error'))
+                <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-                {{-- Bagian atas tabel --}}
+            <div
+                x-data="{ kataKunci: '' }"
+                class="overflow-hidden rounded-lg border border-gray-200 bg-white"
+            >
+
+                {{-- Bagian Judul --}}
                 <div class="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
 
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-800">
-                            Daftar Unit TV
+                        <h3 class="text-base font-semibold text-gray-800">
+                            Data Unit TV
                         </h3>
-
                         <p class="mt-1 text-sm text-gray-500">
-                            Kelola data TV yang dimiliki rental.
+                            Daftar unit TV yang tersedia dalam sistem rental.
                         </p>
                     </div>
 
-                    <div class="flex flex-col gap-3 sm:flex-row">
+                    <a
+                        href="{{ route($prefix . '.unit-tv.tambah') }}"
+                        class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                    >
+                        <span class="mr-2 text-lg leading-none">+</span>
+                        Tambah Unit TV
+                    </a>
 
-                        {{-- Pencarian TV --}}
-                        <input
-                            type="text"
-                            x-model="kataKunci"
-                            placeholder="Cari kode, merek, atau ukuran TV..."
-                            class="w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500 sm:w-72"
-                        >
+                </div>
 
-                        {{-- Tombol tambah TV --}}
-                        <a href="{{ route('admin.unit-tv.tambah') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+                <div class="p-5">
 
-                            <svg class="h-5 w-5"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 viewBox="0 0 24 24">
+                    {{-- Pencarian dan Total --}}
+                    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M12 4v16m8-8H4"
-                                />
+                        <div class="w-full sm:max-w-sm">
+                            <input
+                                type="text"
+                                x-model="kataKunci"
+                                placeholder="Cari kode, merek, atau ukuran TV..."
+                                class="w-full rounded-md border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500"
+                            >
+                        </div>
 
-                            </svg>
-
-                            Tambah TV
-                        </a>
+                        <p class="text-sm text-gray-500">
+                            Total:
+                            <span class="font-semibold text-gray-800">
+                                {{ $daftar_tv->count() }} unit
+                            </span>
+                        </p>
 
                     </div>
-                </div>
 
-                {{-- Isi tabel --}}
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
+                    {{-- Tabel Unit TV --}}
+                    <div class="overflow-x-auto rounded-lg border border-gray-200">
+                        <table class="w-full min-w-[1000px] divide-y divide-gray-200">
 
-                        <thead class="bg-[#080D35] text-xs uppercase text-white">
-                            <tr>
-                                <th class="px-6 py-4">No.</th>
-                                <th class="px-6 py-4">Kode TV</th>
-                                <th class="px-6 py-4">Merek TV</th>
-                                <th class="px-6 py-4">Ukuran</th>
-                                <th class="px-6 py-4">Penempatan</th>
-                                <th class="px-6 py-4">Status</th>
-                                <th class="px-6 py-4">Tanggal Ditambahkan</th>
-                                <th class="px-6 py-4 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-200">
-
-                            {{-- Menampilkan setiap unit TV --}}
-                            @forelse ($daftar_tv as $unitTv)
-
-                                <tr
-                                    data-cari="{{ strtolower($unitTv->kode_tv . ' ' . $unitTv->merek_tv . ' ' . $unitTv->ukuran_inci . ' ' . $unitTv->penempatan . ' ' . $unitTv->status) }}"
-                                    x-show="$el.dataset.cari.includes(kataKunci.toLowerCase())"
-                                    class="transition hover:bg-blue-50/50"
-                                >
-
-                                    {{-- Nomor urut --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-500">
-                                        {{ $loop->iteration }}
-                                    </td>
-
-                                    {{-- Kode TV --}}
-                                    <td class="whitespace-nowrap px-6 py-4 font-semibold text-gray-800">
-                                        {{ $unitTv->kode_tv }}
-                                    </td>
-
-                                    {{-- Merek TV --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-700">
-                                        {{ $unitTv->merek_tv }}
-                                    </td>
-
-                                    {{-- Ukuran TV --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-700">
-                                        {{ $unitTv->ukuran_inci }} inci
-                                    </td>
-
-                                    {{-- Penempatan TV --}}
-                                    <td class="whitespace-nowrap px-6 py-4">
-
-                                        @if ($unitTv->penempatan === 'di_tempat')
-                                            <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
-                                                Di Tempat
-                                            </span>
-                                        @else
-                                            <span class="rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-700">
-                                                Dibawa Pulang
-                                            </span>
-                                        @endif
-
-                                    </td>
-
-                                    {{-- Status TV --}}
-                                    <td class="whitespace-nowrap px-6 py-4">
-
-                                        @if ($unitTv->status === 'tersedia')
-                                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                                Tersedia
-                                            </span>
-
-                                        @elseif ($unitTv->status === 'disewa')
-                                            <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
-                                                Disewa
-                                            </span>
-
-                                        @else
-                                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
-                                                Perbaikan
-                                            </span>
-                                        @endif
-
-                                    </td>
-
-                                    {{-- Tanggal ditambahkan --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-gray-500">
-                                        {{ $unitTv->created_at->format('d/m/Y') }}
-                                    </td>
-
-                                    {{-- Tombol aksi --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-center">
-
-                                        @if ($unitTv->status !== 'disewa')
-
-                                            <a
-                                                href="{{ route('admin.unit-tv.ubah', $unitTv->id) }}"
-                                                class="inline-flex items-center rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
-                                            >
-                                                Ubah
-                                            </a>
-
-                                        @else
-
-                                            <span class="text-xs text-gray-400">
-                                                Sedang disewa
-                                            </span>
-
-                                        @endif
-
-                                    </td>
-
-                                </tr>
-
-                            @empty
-
-                                {{-- Jika belum ada unit TV --}}
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <td colspan="8" class="px-6 py-12 text-center">
+                                    <th class="w-14 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        No.
+                                    </th>
 
-                                        <p class="font-medium text-gray-700">
-                                            Belum ada data TV.
-                                        </p>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Kode TV
+                                    </th>
 
-                                        <p class="mt-1 text-sm text-gray-500">
-                                            Silakan tambahkan unit TV terlebih dahulu.
-                                        </p>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Merek TV
+                                    </th>
 
-                                    </td>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Ukuran
+                                    </th>
+
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Penempatan
+                                    </th>
+
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Status
+                                    </th>
+
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Tanggal Ditambahkan
+                                    </th>
+
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                        Aksi
+                                    </th>
                                 </tr>
+                            </thead>
 
-                            @endforelse
+                            <tbody class="divide-y divide-gray-100 bg-white">
 
-                        </tbody>
-                    </table>
+                                @forelse ($daftar_tv as $unitTv)
+
+                                    <tr
+                                        data-cari="{{ strtolower($unitTv->kode_tv . ' ' . $unitTv->merek_tv . ' ' . $unitTv->ukuran_inci . ' ' . $unitTv->penempatan . ' ' . $unitTv->status) }}"
+                                        x-show="$el.dataset.cari.includes(kataKunci.toLowerCase())"
+                                        class="transition hover:bg-gray-50"
+                                    >
+
+                                        {{-- Nomor --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-500">
+                                            {{ $loop->iteration }}
+                                        </td>
+
+                                        {{-- Kode TV --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-gray-800">
+                                            {{ $unitTv->kode_tv }}
+                                        </td>
+
+                                        {{-- Merek TV --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-700">
+                                            {{ $unitTv->merek_tv }}
+                                        </td>
+
+                                        {{-- Ukuran --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-700">
+                                            {{ $unitTv->ukuran_inci }} inci
+                                        </td>
+
+                                        {{-- Penempatan --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm">
+                                            @if ($unitTv->penempatan === 'di_tempat')
+                                                <span class="inline-flex rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                                                    Di Tempat
+                                                </span>
+                                            @else
+                                                <span class="inline-flex rounded-md bg-purple-50 px-2.5 py-1 text-xs font-medium text-purple-700">
+                                                    Dibawa Pulang
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Status --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm">
+                                            @if ($unitTv->status === 'tersedia')
+                                                <span class="inline-flex rounded-md bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                                                    Tersedia
+                                                </span>
+                                            @elseif ($unitTv->status === 'disewa')
+                                                <span class="inline-flex rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                                                    Disewa
+                                                </span>
+                                            @elseif ($unitTv->status === 'perbaikan')
+                                                <span class="inline-flex rounded-md bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
+                                                    Perbaikan
+                                                </span>
+                                            @elseif ($unitTv->status === 'nonaktif')
+                                                <span class="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                                                    Nonaktif
+                                                </span>
+                                            @else
+                                                <span class="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                                                    {{ ucfirst(str_replace('_', ' ', $unitTv->status)) }}
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Tanggal Ditambahkan --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5 text-sm text-gray-600">
+                                            {{ $unitTv->created_at?->format('d/m/Y') ?? '-' }}
+                                        </td>
+
+                                        {{-- Aksi --}}
+                                        <td class="whitespace-nowrap px-4 py-3.5">
+
+                                            @if ($unitTv->status === 'disewa')
+
+                                                <span class="text-xs text-gray-400">
+                                                    Sedang disewa
+                                                </span>
+
+                                            @elseif ($unitTv->pernah_disewa)
+
+                                                <div class="flex flex-col items-start gap-2">
+
+                                                    <a
+                                                        href="{{ route($prefix . '.unit-tv.ubah', $unitTv->id) }}"
+                                                        class="inline-flex items-center justify-center rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                                                    >
+                                                        Ubah
+                                                    </a>
+
+                                                    <span class="text-xs text-gray-400">
+                                                        Pernah disewa · Tidak dapat dihapus
+                                                    </span>
+
+                                                </div>
+
+                                            @else
+
+                                                <div class="flex items-center gap-2">
+
+                                                    {{-- Tombol Ubah --}}
+                                                    <a
+                                                        href="{{ route($prefix . '.unit-tv.ubah', $unitTv->id) }}"
+                                                        class="inline-flex items-center justify-center rounded-md border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                                                    >
+                                                        Ubah
+                                                    </a>
+
+                                                    {{-- Tombol Hapus --}}
+                                                    <form
+                                                        action="{{ route($prefix . '.unit-tv.hapus', $unitTv->id) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Yakin ingin menghapus unit TV ini?')"
+                                                    >
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button
+                                                            type="submit"
+                                                            class="inline-flex items-center justify-center rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:border-red-600 hover:bg-red-600 hover:text-white"
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    </form>
+
+                                                </div>
+
+                                            @endif
+
+                                        </td>
+
+                                    </tr>
+
+                                @empty
+
+                                    <tr>
+                                        <td colspan="8" class="px-4 py-10 text-center">
+                                            <p class="text-sm font-medium text-gray-600">
+                                                Belum ada unit TV
+                                            </p>
+                                            <p class="mt-1 text-xs text-gray-400">
+                                                Tambahkan unit TV untuk mulai mengelola data.
+                                            </p>
+                                        </td>
+                                    </tr>
+
+                                @endforelse
+
+                                {{-- Pesan jika pencarian tidak ditemukan --}}
+                                @if ($daftar_tv->count() > 0)
+                                    <tr
+                                        x-show="
+                                            kataKunci !== ''
+                                            && ![...$el.closest('tbody').querySelectorAll('tr[data-cari]')]
+                                                .some(baris => baris.dataset.cari.includes(kataKunci.toLowerCase()))
+                                        "
+                                        x-cloak
+                                    >
+                                        <td colspan="8" class="px-4 py-8 text-center text-sm text-gray-500">
+                                            Unit TV tidak ditemukan.
+                                        </td>
+                                    </tr>
+                                @endif
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {{-- Keterangan Bawah --}}
+                    <div class="mt-4 border-t border-gray-100 pt-4">
+                        <p class="text-xs text-gray-500">
+                            Data unit TV yang tersimpan dalam sistem:
+                            <span class="font-semibold text-gray-700">
+                                {{ $daftar_tv->count() }} unit
+                            </span>
+                        </p>
+                    </div>
+
                 </div>
-
-                {{-- Bagian bawah tabel --}}
-                <div class="border-t border-gray-200 px-6 py-4">
-
-                    <p class="text-sm text-gray-500">
-                        Total Unit TV:
-
-                        <span class="font-semibold text-gray-800">
-                            {{ $daftar_tv->count() }} unit
-                        </span>
-                    </p>
-
-                </div>
-
             </div>
+
         </div>
     </div>
+
 </x-app-layout>
