@@ -1,0 +1,3 @@
+volumes:
+  - name: respawn-uploads
+    mount: /app/storage/app/public
