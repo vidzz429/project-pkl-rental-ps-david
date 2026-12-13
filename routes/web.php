@@ -112,6 +112,10 @@ Route::middleware(['auth', 'peran:owner'])
         Route::put('/tempat/{tempat}', [PengelolaanTempatController::class, 'perbarui'])
             ->name('tempat.perbarui');
 
+        // Mengubah status tempat
+        Route::patch('/tempat/{tempat}/status', [PengelolaanTempatController::class, 'ubahStatus'])
+            ->name('tempat.status');
+
 
         // Pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
@@ -261,6 +265,10 @@ Route::middleware(['auth', 'peran:admin'])
         Route::put('/tempat/{tempat}', [PengelolaanTempatController::class, 'perbarui'])
             ->name('tempat.perbarui');
 
+        // Mengubah status tempat
+        Route::patch('/tempat/{tempat}/status', [PengelolaanTempatController::class, 'ubahStatus'])
+            ->name('tempat.status');
+
 
         // Pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
@@ -312,10 +320,7 @@ Route::middleware(['auth', 'peran:cashier'])
             ->name('penyewaan.simpan');
 
 
-        // ==================================================
-        // PERPANJANGAN PENYEWAAN
-        // ==================================================
-
+        // Perpanjangan penyewaan
         Route::get('/penyewaan/{penyewaan}/perpanjangan', [
             PengelolaanPenyewaanController::class,
             'formulirPerpanjangan'
@@ -323,50 +328,44 @@ Route::middleware(['auth', 'peran:cashier'])
 
         Route::post('/penyewaan/{penyewaan}/perpanjangan', [
             PengelolaanPenyewaanController::class,
-            'prosesPerpanjangan'
-        ])->name('penyewaan.proses-perpanjangan');
+            'simpanPerpanjangan'
+        ])->name('penyewaan.perpanjangan.simpan');
 
 
         // Mengakhiri penyewaan otomatis
-        Route::post('/penyewaan/{penyewaan}/akhiri-otomatis', [PengelolaanPenyewaanController::class, 'akhiriOtomatis'])
-            ->name('penyewaan.akhiri-otomatis');
+        Route::post('/penyewaan/{penyewaan}/akhiri-otomatis', [
+            PengelolaanPenyewaanController::class,
+            'akhiriOtomatis'
+        ])->name('penyewaan.akhiri-otomatis');
 
 
         // Pengembalian
-        Route::get('/penyewaan/{penyewaan}/pengembalian', [PengelolaanPenyewaanController::class, 'formulirPengembalian'])
-            ->name('penyewaan.pengembalian');
+        Route::get('/penyewaan/{penyewaan}/pengembalian', [
+            PengelolaanPenyewaanController::class,
+            'formulirPengembalian'
+        ])->name('penyewaan.pengembalian');
 
-        Route::post('/penyewaan/{penyewaan}/pengembalian', [PengelolaanPenyewaanController::class, 'prosesPengembalian'])
-            ->name('penyewaan.proses-pengembalian');
+        Route::post('/penyewaan/{penyewaan}/pengembalian', [
+            PengelolaanPenyewaanController::class,
+            'prosesPengembalian'
+        ])->name('penyewaan.proses-pengembalian');
 
 
         // Pembayaran denda
-        Route::get('/penyewaan/{penyewaan}/denda', [PengelolaanPenyewaanController::class, 'formulirBayarDenda'])
-            ->name('penyewaan.denda');
+        Route::get('/penyewaan/{penyewaan}/denda', [
+            PengelolaanPenyewaanController::class,
+            'formulirBayarDenda'
+        ])->name('penyewaan.denda');
 
-        Route::post('/penyewaan/{penyewaan}/denda/lunas', [PengelolaanPenyewaanController::class, 'lunasiDenda'])
-            ->name('penyewaan.denda.lunas');
+        Route::post('/penyewaan/{penyewaan}/denda/lunas', [
+            PengelolaanPenyewaanController::class,
+            'lunasiDenda'
+        ])->name('penyewaan.denda.lunas');
 
 
         // Kasir hanya melihat pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
             ->name('pengaturan-denda.index');
-
-
-        // Keuangan - Pendapatan
-        Route::get('/keuangan/pendapatan', [PengelolaanKeuanganController::class, 'daftarPendapatan'])
-            ->name('keuangan.pendapatan.index');
-
-
-        // Keuangan - Pengeluaran
-        Route::get('/keuangan/pengeluaran', [PengelolaanKeuanganController::class, 'daftarPengeluaran'])
-            ->name('keuangan.pengeluaran.index');
-
-        Route::get('/keuangan/pengeluaran/tambah', [PengelolaanKeuanganController::class, 'formulirTambahPengeluaran'])
-            ->name('keuangan.pengeluaran.tambah');
-
-        Route::post('/keuangan/pengeluaran', [PengelolaanKeuanganController::class, 'simpanPengeluaran'])
-            ->name('keuangan.pengeluaran.simpan');
     });
 
 
@@ -388,7 +387,10 @@ Route::middleware(['auth', 'peran:admin,cashier'])->group(function () {
 });
 
 
-// Membuka foto dokumentasi secara privat setelah pengguna login.
+// ==================================================
+// ROUTE FOTO DOKUMENTASI
+// ==================================================
+
 Route::get(
     '/dokumentasi-penyewaan/{dokumentasi}',
     [PengelolaanPenyewaanController::class, 'lihatDokumentasi']
