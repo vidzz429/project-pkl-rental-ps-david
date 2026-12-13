@@ -294,18 +294,45 @@ class PengelolaanKeuanganController extends Controller
 
         abort_unless(
             $pengguna &&
-                $pengguna->aktif &&
-                in_array($pengguna->peran, ['owner', 'admin'], true),
+            $pengguna->aktif &&
+            in_array($pengguna->peran, ['owner', 'admin'], true),
             403,
             'Hanya Owner dan Admin yang boleh melihat bukti pengeluaran.'
         );
 
-        $path = $pengeluaran->bukti_pembayaran;
+        $path = trim((string) $pengeluaran->bukti_pembayaran);
 
         abort_if(
-            !$path,
+            $path === '',
             404,
             'Bukti pengeluaran belum tersedia.'
+        );
+
+        // Normalisasi path bukti.
+        $path = str_replace('\\', '/', $path);
+
+        // Mendukung path yang tersimpan sebagai URL.
+        $parsedPath = parse_url($path, PHP_URL_PATH);
+
+        if (is_string($parsedPath) && $parsedPath !== '') {
+            $path = $parsedPath;
+        }
+
+        $path = ltrim($path, '/');
+
+        // Ambil path mulai dari folder bukti-pengeluaran.
+        $posisiFolder = strpos($path, 'bukti-pengeluaran/');
+
+        if ($posisiFolder !== false) {
+            $path = substr($path, $posisiFolder);
+        }
+
+        // Memastikan file hanya diambil dari folder bukti pengeluaran.
+        abort_unless(
+            str_starts_with($path, 'bukti-pengeluaran/')
+            && !str_contains($path, '../'),
+            404,
+            'Path bukti pengeluaran tidak valid.'
         );
 
         $disk = Storage::disk('public');
@@ -313,7 +340,7 @@ class PengelolaanKeuanganController extends Controller
         abort_unless(
             $disk->exists($path),
             404,
-            'File bukti pengeluaran tidak ditemukan.'
+            'File bukti pengeluaran tidak ditemukan di penyimpanan.'
         );
 
         $absolutePath = $disk->path($path);
@@ -333,7 +360,6 @@ class PengelolaanKeuanganController extends Controller
             'File bukti pengeluaran bukan gambar yang didukung.'
         );
 
-        // Bersihkan keluaran tambahan sebelum mengirim gambar.
         if (ob_get_level() > 0) {
             @ob_clean();
         }

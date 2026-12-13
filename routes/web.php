@@ -3,34 +3,22 @@
 use App\Http\Controllers\Admin\PengelolaanKasirController;
 use App\Http\Controllers\Admin\PengelolaanUnitPsController;
 use App\Http\Controllers\Admin\PengelolaanUnitTvController;
-
 use App\Http\Controllers\Kasir\PengelolaanPenyewaanController;
-
 use App\Http\Controllers\Owner\PengaturanHargaSewaController;
 use App\Http\Controllers\Owner\RiwayatPenyewaanController;
-
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengaturanDendaController;
 use App\Http\Controllers\PengelolaanTempatController;
 use App\Http\Controllers\PengelolaanKeuanganController;
 use App\Http\Controllers\ProfileController;
-
 use Illuminate\Support\Facades\Route;
 
-
-// ==================================================
-// HALAMAN UTAMA SEBELUM LOGIN
-// ==================================================
-
+// HALAMAN UTAMA
 Route::get('/', function () {
     return view('welcome');
 })->name('beranda');
 
-
-// ==================================================
-// DASHBOARD SESUAI PERAN
-// ==================================================
-
+// DASHBOARD
 Route::get('/dashboard', function () {
     $pengguna = auth()->user();
 
@@ -42,27 +30,25 @@ Route::get('/dashboard', function () {
     };
 })->middleware('auth')->name('dashboard');
 
-
-// ==================================================
 // ROUTE OWNER
-// ==================================================
-
 Route::middleware(['auth', 'peran:owner'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function () {
 
-        // Dashboard Owner
         Route::get('/dashboard', [DashboardController::class, 'owner'])
             ->name('dashboard');
-
 
         // Riwayat penyewaan
         Route::get('/penyewaan', [RiwayatPenyewaanController::class, 'daftar'])
             ->name('penyewaan.index');
 
+        // DETAIL RIWAYAT PENYEWAAN
+        Route::get('/penyewaan/{penyewaan}', [RiwayatPenyewaanController::class, 'detail'])
+            ->whereNumber('penyewaan')
+            ->name('penyewaan.detail');
 
-        // Pengaturan harga PS
+        // Harga PS
         Route::get('/harga-sewa', [PengaturanHargaSewaController::class, 'daftar'])
             ->name('harga-sewa.index');
 
@@ -81,8 +67,7 @@ Route::middleware(['auth', 'peran:owner'])
         Route::delete('/harga-sewa/{hargaSewa}', [PengaturanHargaSewaController::class, 'hapus'])
             ->name('harga-sewa.hapus');
 
-
-        // Pengaturan harga TV
+        // Harga TV
         Route::get('/harga-sewa/tv/tambah', [PengaturanHargaSewaController::class, 'formulirTambahTv'])
             ->name('harga-sewa.tv.tambah');
 
@@ -95,8 +80,7 @@ Route::middleware(['auth', 'peran:owner'])
         Route::put('/harga-sewa/tv/{hargaTv}', [PengaturanHargaSewaController::class, 'perbaruiTv'])
             ->name('harga-sewa.tv.perbarui');
 
-
-        // Pengelolaan tempat
+        // Tempat
         Route::get('/tempat', [PengelolaanTempatController::class, 'daftar'])
             ->name('tempat.index');
 
@@ -112,10 +96,8 @@ Route::middleware(['auth', 'peran:owner'])
         Route::put('/tempat/{tempat}', [PengelolaanTempatController::class, 'perbarui'])
             ->name('tempat.perbarui');
 
-        // Mengubah status tempat
         Route::patch('/tempat/{tempat}/status', [PengelolaanTempatController::class, 'ubahStatus'])
             ->name('tempat.status');
-
 
         // Pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
@@ -124,38 +106,34 @@ Route::middleware(['auth', 'peran:owner'])
         Route::put('/pengaturan-denda', [PengaturanDendaController::class, 'perbarui'])
             ->name('pengaturan-denda.perbarui');
 
-
-        // Keuangan - Pendapatan
+        // Pendapatan
         Route::get('/keuangan/pendapatan', [PengelolaanKeuanganController::class, 'daftarPendapatan'])
             ->name('keuangan.pendapatan.index');
 
-
-        // Keuangan - Pengeluaran
+        // Pengeluaran
         Route::get('/keuangan/pengeluaran', [PengelolaanKeuanganController::class, 'daftarPengeluaran'])
             ->name('keuangan.pengeluaran.index');
     });
 
-
-// ==================================================
 // ROUTE ADMIN
-// ==================================================
-
 Route::middleware(['auth', 'peran:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard Admin
         Route::get('/dashboard', [DashboardController::class, 'admin'])
             ->name('dashboard');
-
 
         // Riwayat penyewaan
         Route::get('/penyewaan', [RiwayatPenyewaanController::class, 'daftar'])
             ->name('penyewaan.index');
 
+        // DETAIL RIWAYAT PENYEWAAN
+        Route::get('/penyewaan/{penyewaan}', [RiwayatPenyewaanController::class, 'detail'])
+            ->whereNumber('penyewaan')
+            ->name('penyewaan.detail');
 
-        // Pengaturan harga PS
+        // Harga PS
         Route::get('/harga-sewa', [PengaturanHargaSewaController::class, 'daftar'])
             ->name('harga-sewa.index');
 
@@ -174,8 +152,7 @@ Route::middleware(['auth', 'peran:admin'])
         Route::delete('/harga-sewa/{hargaSewa}', [PengaturanHargaSewaController::class, 'hapus'])
             ->name('harga-sewa.hapus');
 
-
-        // Pengaturan harga TV
+        // Harga TV
         Route::get('/harga-sewa/tv/tambah', [PengaturanHargaSewaController::class, 'formulirTambahTv'])
             ->name('harga-sewa.tv.tambah');
 
@@ -188,8 +165,7 @@ Route::middleware(['auth', 'peran:admin'])
         Route::put('/harga-sewa/tv/{hargaTv}', [PengaturanHargaSewaController::class, 'perbaruiTv'])
             ->name('harga-sewa.tv.perbarui');
 
-
-        // Pengelolaan unit PS
+        // Unit PS
         Route::get('/unit-ps', [PengelolaanUnitPsController::class, 'daftar'])
             ->name('unit-ps.index');
 
@@ -208,8 +184,7 @@ Route::middleware(['auth', 'peran:admin'])
         Route::delete('/unit-ps/{unitPs}', [PengelolaanUnitPsController::class, 'hapus'])
             ->name('unit-ps.hapus');
 
-
-        // Manajemen kasir
+        // Kasir
         Route::get('/kasir', [PengelolaanKasirController::class, 'daftar'])
             ->name('kasir.index');
 
@@ -228,8 +203,7 @@ Route::middleware(['auth', 'peran:admin'])
         Route::patch('/kasir/{kasir}/status', [PengelolaanKasirController::class, 'ubahStatus'])
             ->name('kasir.status');
 
-
-        // Pengelolaan unit TV
+        // Unit TV
         Route::get('/unit-tv', [PengelolaanUnitTvController::class, 'daftar'])
             ->name('unit-tv.index');
 
@@ -248,8 +222,7 @@ Route::middleware(['auth', 'peran:admin'])
         Route::delete('/unit-tv/{unitTv}', [PengelolaanUnitTvController::class, 'hapus'])
             ->name('unit-tv.hapus');
 
-
-        // Pengelolaan tempat
+        // Tempat
         Route::get('/tempat', [PengelolaanTempatController::class, 'daftar'])
             ->name('tempat.index');
 
@@ -265,10 +238,8 @@ Route::middleware(['auth', 'peran:admin'])
         Route::put('/tempat/{tempat}', [PengelolaanTempatController::class, 'perbarui'])
             ->name('tempat.perbarui');
 
-        // Mengubah status tempat
         Route::patch('/tempat/{tempat}/status', [PengelolaanTempatController::class, 'ubahStatus'])
             ->name('tempat.status');
-
 
         // Pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
@@ -277,13 +248,11 @@ Route::middleware(['auth', 'peran:admin'])
         Route::put('/pengaturan-denda', [PengaturanDendaController::class, 'perbarui'])
             ->name('pengaturan-denda.perbarui');
 
-
-        // Keuangan - Pendapatan
+        // Pendapatan
         Route::get('/keuangan/pendapatan', [PengelolaanKeuanganController::class, 'daftarPendapatan'])
             ->name('keuangan.pendapatan.index');
 
-
-        // Keuangan - Pengeluaran
+        // Pengeluaran
         Route::get('/keuangan/pengeluaran', [PengelolaanKeuanganController::class, 'daftarPengeluaran'])
             ->name('keuangan.pengeluaran.index');
 
@@ -294,22 +263,15 @@ Route::middleware(['auth', 'peran:admin'])
             ->name('keuangan.pengeluaran.simpan');
     });
 
-
-// ==================================================
 // ROUTE KASIR
-// ==================================================
-
 Route::middleware(['auth', 'peran:cashier'])
     ->prefix('kasir')
     ->name('kasir.')
     ->group(function () {
 
-        // Dashboard Kasir
         Route::get('/dashboard', [DashboardController::class, 'kasir'])
             ->name('dashboard');
 
-
-        // Daftar penyewaan
         Route::get('/penyewaan', [PengelolaanPenyewaanController::class, 'daftar'])
             ->name('penyewaan.index');
 
@@ -319,8 +281,7 @@ Route::middleware(['auth', 'peran:cashier'])
         Route::post('/penyewaan', [PengelolaanPenyewaanController::class, 'simpan'])
             ->name('penyewaan.simpan');
 
-
-        // Perpanjangan penyewaan
+        // Perpanjangan
         Route::get('/penyewaan/{penyewaan}/perpanjangan', [
             PengelolaanPenyewaanController::class,
             'formulirPerpanjangan'
@@ -331,13 +292,11 @@ Route::middleware(['auth', 'peran:cashier'])
             'simpanPerpanjangan'
         ])->name('penyewaan.perpanjangan.simpan');
 
-
-        // Mengakhiri penyewaan otomatis
+        // Akhiri otomatis
         Route::post('/penyewaan/{penyewaan}/akhiri-otomatis', [
             PengelolaanPenyewaanController::class,
             'akhiriOtomatis'
         ])->name('penyewaan.akhiri-otomatis');
-
 
         // Pengembalian
         Route::get('/penyewaan/{penyewaan}/pengembalian', [
@@ -350,7 +309,6 @@ Route::middleware(['auth', 'peran:cashier'])
             'prosesPengembalian'
         ])->name('penyewaan.proses-pengembalian');
 
-
         // Pembayaran denda
         Route::get('/penyewaan/{penyewaan}/denda', [
             PengelolaanPenyewaanController::class,
@@ -362,17 +320,11 @@ Route::middleware(['auth', 'peran:cashier'])
             'lunasiDenda'
         ])->name('penyewaan.denda.lunas');
 
-
-        // Kasir hanya melihat pengaturan denda
         Route::get('/pengaturan-denda', [PengaturanDendaController::class, 'daftar'])
             ->name('pengaturan-denda.index');
     });
 
-
-// ==================================================
-// ROUTE DOKUMENTASI PENYEWAAN (ADMIN DAN KASIR)
-// ==================================================
-
+// ROUTE DOKUMENTASI PENYEWAAN
 Route::middleware(['auth', 'peran:admin,cashier'])->group(function () {
 
     Route::get(
@@ -386,11 +338,7 @@ Route::middleware(['auth', 'peran:admin,cashier'])->group(function () {
     )->name('kasir.penyewaan.dokumentasi.simpan');
 });
 
-
-// ==================================================
-// ROUTE FOTO DOKUMENTASI
-// ==================================================
-
+// MELIHAT FOTO DOKUMENTASI
 Route::get(
     '/dokumentasi-penyewaan/{dokumentasi}',
     [PengelolaanPenyewaanController::class, 'lihatDokumentasi']
@@ -398,37 +346,24 @@ Route::get(
     ->middleware('auth')
     ->name('penyewaan.dokumentasi.lihat');
 
-
-// ==================================================
-// ROUTE LIHAT BUKTI PENGELUARAN
-// ==================================================
-
+// MELIHAT BUKTI PENGELUARAN
 Route::get(
     '/pengeluaran/{pengeluaran}/bukti',
     [PengelolaanKeuanganController::class, 'lihatBuktiPengeluaran']
 )
     ->middleware(['auth', 'peran:owner,admin'])
+    ->whereNumber('pengeluaran')
     ->name('pengeluaran.bukti.lihat');
 
-
-// ==================================================
-// ROUTE PROFIL
-// ==================================================
-
+// PROFIL
 Route::middleware('auth')->group(function () {
 
-    // Menampilkan profil
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
-    // Memperbarui profil
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 });
 
-
-// ==================================================
-// ROUTE AUTENTIKASI BREEZE
-// ==================================================
-
+// AUTENTIKASI BREEZE
 require __DIR__ . '/auth.php';
