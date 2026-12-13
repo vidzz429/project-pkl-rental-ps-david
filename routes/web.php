@@ -400,6 +400,18 @@ Route::get(
 
 
 // ==================================================
+// ROUTE LIHAT BUKTI PENGELUARAN
+// ==================================================
+
+Route::get(
+    '/pengeluaran/{pengeluaran}/bukti',
+    [PengelolaanKeuanganController::class, 'lihatBuktiPengeluaran']
+)
+    ->middleware(['auth', 'peran:owner,admin'])
+    ->name('pengeluaran.bukti.lihat');
+
+
+// ==================================================
 // ROUTE PROFIL
 // ==================================================
 

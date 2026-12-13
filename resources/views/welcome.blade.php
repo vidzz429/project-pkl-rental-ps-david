@@ -1,13 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RESPAWN - Sistem Penyewaan PlayStation</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="bg-white text-gray-800 antialiased">
 
     <!-- Navbar -->
@@ -17,7 +20,8 @@
             <a href="#beranda" class="flex items-center gap-3">
                 <svg viewBox="40 40 100 100" class="h-10 w-10 flex-shrink-0" role="img" aria-label="Logo RESPAWN">
                     <rect x="40" y="40" width="100" height="100" rx="22" fill="#2563EB" />
-                    <path d="M112.5 77 A26 26 0 1 1 96.7 64.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+                    <path d="M112.5 77 A26 26 0 1 1 96.7 64.9" fill="none" stroke="#FFFFFF" stroke-width="6"
+                        stroke-linecap="round" />
                     <polygon points="106,67 98.8,56 94.6,73" fill="#FFFFFF" />
                     <polygon points="84,79 84,101 101,90" fill="#FFFFFF" />
                 </svg>
@@ -36,7 +40,7 @@
             </div>
 
             <a href="{{ route('login') }}"
-               class="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+                class="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
                 Login
             </a>
         </div>
@@ -64,12 +68,12 @@
 
                 <div class="mt-8 flex flex-wrap gap-4">
                     <a href="{{ route('login') }}"
-                       class="rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+                        class="rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">
                         Masuk ke Sistem
                     </a>
 
                     <a href="#layanan"
-                       class="rounded-md border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                        class="rounded-md border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                         Lihat Layanan
                     </a>
                 </div>
@@ -89,9 +93,8 @@
                         <div class="mb-3 flex items-center gap-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-md bg-blue-50 text-blue-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          d="M4 7h16M4 12h16M4 17h16" />
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
                                 </svg>
                             </div>
 
@@ -111,9 +114,9 @@
                         <div class="mb-3 flex items-center gap-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-md bg-blue-50 text-blue-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
-                                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
-                                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h6" />
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h6" />
                                 </svg>
                             </div>
 
@@ -272,7 +275,8 @@
             <div class="flex items-center gap-3">
                 <svg viewBox="40 40 100 100" class="h-8 w-8 flex-shrink-0" role="img" aria-label="Logo RESPAWN">
                     <rect x="40" y="40" width="100" height="100" rx="22" fill="#2563EB" />
-                    <path d="M112.5 77 A26 26 0 1 1 96.7 64.9" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+                    <path d="M112.5 77 A26 26 0 1 1 96.7 64.9" fill="none" stroke="#FFFFFF" stroke-width="6"
+                        stroke-linecap="round" />
                     <polygon points="106,67 98.8,56 94.6,73" fill="#FFFFFF" />
                     <polygon points="84,79 84,101 101,90" fill="#FFFFFF" />
                 </svg>
@@ -291,4 +295,5 @@
     </footer>
 
 </body>
+
 </html>
