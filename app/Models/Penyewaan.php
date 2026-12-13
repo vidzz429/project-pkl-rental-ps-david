@@ -30,13 +30,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'batas_kembali',
     'selesai_pada',
 
+    // Data KTP dan dokumentasi lama
+    'ktp_path',
+    'foto_sebelum',
+    'foto_sesudah',
+    'dokumen_diupload_oleh',
+
     // Data pengembalian
     'waktu_pengembalian_sebenarnya',
     'waktu_dicatat_kembali',
     'alasan_perbedaan_waktu',
     'pengembalian_dicatat_oleh',
 
-    // Data KTP dan denda
+    // Data denda
     'status_ktp',
     'tarif_denda_per_jam',
     'toleransi_denda_menit',
@@ -94,6 +100,15 @@ class Penyewaan extends Model
         return $this->hasMany(
             DokumentasiPenyewaan::class,
             'penyewaan_id'
+        );
+    }
+
+    // Relasi petugas yang mengunggah dokumen lama
+    public function dokumenDiuploadOleh(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'dokumen_diupload_oleh'
         );
     }
 
