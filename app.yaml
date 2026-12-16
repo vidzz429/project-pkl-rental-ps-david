@@ -1,3 +1,5 @@
 volumes:
   - name: respawn-uploads
     mount: /app/storage/app/public
+    env:
+  FILESYSTEM_DISK: public
